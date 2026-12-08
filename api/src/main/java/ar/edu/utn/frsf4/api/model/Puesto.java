@@ -35,8 +35,7 @@ public class Puesto {
         mappedBy = "puesto",
         fetch = FetchType.LAZY
     )
-    private List<CaracteristicaPuesto> caracteristicas =
-            new ArrayList<>();
+    private List<CaracteristicaPuesto> caracteristicas = new ArrayList<>();
 
     public Puesto(
             String codigo,
