@@ -3,27 +3,39 @@ package ar.edu.utn.frsf4.api.service;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.Collections;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.beans.factory.annotation.Value;
 
 import ar.edu.utn.frsf4.api.dto.ClaveEvaluacionCandidatoDTO;
 import ar.edu.utn.frsf4.api.dto.CompetenciaDTO;
+import ar.edu.utn.frsf4.api.model.Bloque;
 import ar.edu.utn.frsf4.api.model.Candidato;
+import ar.edu.utn.frsf4.api.model.CaracteristicaPuesto;
+import ar.edu.utn.frsf4.api.model.Competencia;
 import ar.edu.utn.frsf4.api.model.Cuestionario;
 import ar.edu.utn.frsf4.api.model.Evaluacion;
+import ar.edu.utn.frsf4.api.model.Factor;
+import ar.edu.utn.frsf4.api.model.ItemOpcion;
+import ar.edu.utn.frsf4.api.model.ItemPregunta;
+import ar.edu.utn.frsf4.api.model.Opcion;
+import ar.edu.utn.frsf4.api.model.Pregunta;
 import ar.edu.utn.frsf4.api.model.Puesto;
 import ar.edu.utn.frsf4.api.model.enums.EstadoCuestionario;
 import ar.edu.utn.frsf4.api.repository.CandidatoRepository;
 import ar.edu.utn.frsf4.api.repository.CompetenciaRepository;
 import ar.edu.utn.frsf4.api.repository.CuestionarioRepository;
 import ar.edu.utn.frsf4.api.repository.EvaluacionRepository;
+import ar.edu.utn.frsf4.api.repository.FactorRepository;
+import ar.edu.utn.frsf4.api.repository.PreguntaRepository;
 import ar.edu.utn.frsf4.api.repository.PuestoRepository;
 
 /**
@@ -42,15 +54,22 @@ public class EvaluacionService {
 
     private final CuestionarioRepository cuestionarioRepository;
 
+    private final FactorRepository factorRepository;
+
+    private final PreguntaRepository preguntaRepository;
+
     // Parámetros del sistema, definidos en application.properties (CU026)
     private final Integer duracionEnMinutos;
 
     private final Integer cantPreguntasPorBloque;
 
-    // Sin 0/O ni 1/l/I: se confunden al dictar la clave por teléfono
+    // Sin 0/O ni 1/l/I por si se confunde
     private static final String CARACTERES = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
 
     private static final int LONGITUD_CLAVE = 8;
+
+    // Regla del negocio: se sortean 2 preguntas por cada factor a evaluar
+    private static final int PREGUNTAS_POR_FACTOR = 2;
 
     // SecureRandom para que las claves no sean predecibles
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -61,7 +80,9 @@ public class EvaluacionService {
             EvaluacionRepository evaluacionRepository,
             CuestionarioRepository cuestionarioRepository,
             @Value("${evaluacion.duracion-en-minutos}") Integer duracionEnMinutos,
-            @Value("${evaluacion.cant-preguntas-por-bloque}") Integer cantPreguntasPorBloque) {
+            @Value("${evaluacion.cant-preguntas-por-bloque}") Integer cantPreguntasPorBloque,
+            FactorRepository factorRepository,
+            PreguntaRepository preguntaRepository) {
         this.puestoRepository = puestoRepository;
         this.competenciaRepository = competenciaRepository;
         this.candidatoRepository = candidatoRepository;
@@ -69,6 +90,8 @@ public class EvaluacionService {
         this.duracionEnMinutos = duracionEnMinutos;
         this.cantPreguntasPorBloque = cantPreguntasPorBloque;
         this.cuestionarioRepository = cuestionarioRepository;
+        this.preguntaRepository = preguntaRepository;
+        this.factorRepository = factorRepository;
     }
 
     /**
@@ -137,7 +160,10 @@ public class EvaluacionService {
         }
 
         // Se repite la validación del paso 6 por si llaman al endpoint sin pasar por el front
-        List<Candidato> bloqueados = cuestionarioRepository.buscarCandidatosConCuestionariosVigentes(idsUnicos, List.of(EstadoCuestionario.ACTIVO, EstadoCuestionario.EN_PROCESO));
+        List<Candidato> bloqueados = cuestionarioRepository
+            .buscarCandidatosConCuestionariosVigentes(
+                idsUnicos, List.of(EstadoCuestionario.ACTIVO, EstadoCuestionario.EN_PROCESO)
+            );
 
         if (!bloqueados.isEmpty()) {
             String apellidos = bloqueados.stream()
@@ -153,8 +179,13 @@ public class EvaluacionService {
 
         Evaluacion evaluacion = new Evaluacion(codigo, puesto, this.duracionEnMinutos, this.cantPreguntasPorBloque);
 
+        // Se sortea una sola vez: todos los cuestionarios de la evaluacion usan las mismas preguntas
+        List<Pregunta> preguntasModelo = seleccionarPreguntasParaPuesto(puesto);
+
         for (Candidato candidato : candidatos) {
-            Cuestionario cuestionario = new Cuestionario(candidato, generarClaveAcceso(), EstadoCuestionario.ACTIVO);
+            Cuestionario cuestionario = new Cuestionario(candidato, generarClaveAcceso(), 
+                                        EstadoCuestionario.ACTIVO);
+            armarBloquesCuestionario(cuestionario, preguntasModelo, this.cantPreguntasPorBloque);
             evaluacion.agregarCuestionario(cuestionario);
         }
 
@@ -169,5 +200,52 @@ public class EvaluacionService {
                 cuestionario.getClaveIngreso()))
             .toList();
 
+    }
+
+    private List<Pregunta> seleccionarPreguntasParaPuesto(Puesto puesto){
+        List<Pregunta> listaPreguntas = new ArrayList<>();
+
+        for (CaracteristicaPuesto caracteristica : puesto.getCaracteristicas()) {
+            Competencia competencia = caracteristica.getCompetencia();
+            
+            for(Factor factor : factorRepository.findByCompetenciaIdAndFechaBajaIsNull(competencia.getId())){
+                List<Pregunta> preguntas = new ArrayList<>(preguntaRepository.buscarActivasPorFactor(factor.getId()));
+                
+                if (preguntas.size() < PREGUNTAS_POR_FACTOR) {
+                    throw new IllegalStateException("El factor " + factor.getNombre()
+                            + " no tiene al menos " + PREGUNTAS_POR_FACTOR + " preguntas activas");
+                }
+                
+                Collections.shuffle(preguntas);
+                listaPreguntas.addAll(preguntas.subList(0, PREGUNTAS_POR_FACTOR));
+            }
+        }
+
+        return listaPreguntas;
+    }
+
+    // Mismas preguntas para todos, pero cada cuestionario las recibe en otro orden
+    private void armarBloquesCuestionario(Cuestionario cuestionario, List<Pregunta> preguntas, int porBloque) {
+        List<Pregunta> mezcladas = new ArrayList<>(preguntas);
+        Collections.shuffle(mezcladas);
+
+        Bloque bloque = null;
+        for (int i = 0; i < mezcladas.size(); i++) {
+            
+            //Cada 5 preguntas, armo un nuevo bloque y lo agrego al cuestionario
+            if (i % porBloque == 0) {
+                bloque = new Bloque(i / porBloque + 1);
+                cuestionario.agregarBloque(bloque);
+            }
+
+            Pregunta pregunta = mezcladas.get(i);
+            ItemPregunta item = new ItemPregunta(pregunta, i % porBloque + 1);
+           
+            for (Opcion opcion : pregunta.getOpciones()) {
+                item.agregarItemOpcion(new ItemOpcion(opcion));
+            }
+            
+            bloque.agregarItemPregunta(item);
+        }
     }
 }
