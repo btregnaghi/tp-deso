@@ -4,6 +4,7 @@ import ar.edu.utn.frsf4.api.dto.ValidarCandidatosRequestDTO;
 import ar.edu.utn.frsf4.api.dto.ValidarCandidatosResponseDTO;
 
 import ar.edu.utn.frsf4.api.service.CuestionarioService;
+import ar.edu.utn.frsf4.api.dto.CuestionarioDTO;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,5 +33,17 @@ public class CuestionarioController {
 
         return ResponseEntity.ok(respuesta);
     }
+
+    @PostMapping("/{idCuestionario}/iniciar")    
+    public ResponseEntity<CuestionarioDTO.Inicio>
+            iniciarCuestionario(
+                @PathVariable Long idCuestionario) {
+
+                    CuestionarioDTO.Inicio respuesta =
+                        cuestionarioService.iniciarCuestionario(idCuestionario);
+
+                        return ResponseEntity.ok(respuesta);
+                }
+
 
 }

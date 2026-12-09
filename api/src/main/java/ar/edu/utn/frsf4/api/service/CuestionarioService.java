@@ -1,18 +1,21 @@
 package ar.edu.utn.frsf4.api.service;
 
-import ar.edu.utn.frsf4.api.dto.CandidatoDTO;
-import ar.edu.utn.frsf4.api.dto.ValidarCandidatosResponseDTO;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.NoSuchElementException;
 
-import ar.edu.utn.frsf4.api.model.Candidato;
-import ar.edu.utn.frsf4.api.model.enums.EstadoCuestionario;
-
-import ar.edu.utn.frsf4.api.repository.CandidatoRepository;
-import ar.edu.utn.frsf4.api.repository.CuestionarioRepository;
-
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import ar.edu.utn.frsf4.api.dto.CandidatoDTO;
+import ar.edu.utn.frsf4.api.dto.CuestionarioDTO;
+import ar.edu.utn.frsf4.api.dto.ValidarCandidatosResponseDTO;
+import ar.edu.utn.frsf4.api.model.Candidato;
+import ar.edu.utn.frsf4.api.model.Cuestionario;
+import ar.edu.utn.frsf4.api.model.enums.EstadoCuestionario;
+import ar.edu.utn.frsf4.api.repository.CandidatoRepository;
+import ar.edu.utn.frsf4.api.repository.CuestionarioRepository;
 
 @Service
 public class CuestionarioService {
@@ -20,12 +23,17 @@ public class CuestionarioService {
     private final CuestionarioRepository cuestionarioRepository;
     private final CandidatoRepository candidatoRepository;
 
+    //Parametro del sistema
+    private final Integer maxAccesos;
+
     public CuestionarioService(
             CuestionarioRepository cuestionarioRepository,
-            CandidatoRepository candidatoRepository) {
+            CandidatoRepository candidatoRepository,
+            @Value("${evaluacion.max-accesos}") Integer maxAccesos) {
 
         this.cuestionarioRepository = cuestionarioRepository;
         this.candidatoRepository = candidatoRepository;
+        this.maxAccesos = maxAccesos;
     }
 
     @Transactional(readOnly = true)
@@ -107,4 +115,65 @@ public class CuestionarioService {
         );
     }
 
+    private void validarDisponibilidadYCerrarSiVencio(Cuestionario cuestionario, LocalDateTime ahora, boolean validarMaxAccesos){
+
+        // Precondicion: ya esta COMPLETADO, INCOMPLETO o SIN_CONTESTAR. Va primero porque
+        // finalizar() falla con un cuestionario cerrado, y no hay nada que cerrar.
+        if(!cuestionario.estaVigente()){
+            throw new IllegalStateException("El cuestionario ya fue finalizado.");
+        }
+
+        EstadoCuestionario estadoCierre = (cuestionario.getFechaHoraInicio() == null)
+        ? EstadoCuestionario.SIN_CONTESTAR : EstadoCuestionario.INCOMPLETO;
+
+        // Flujo 1.A: empezo y ya paso la duracion de la evaluacion. Se cierra y se avisa.
+        if(cuestionario.superoTiempoMaximo(ahora)){
+            cuestionario.finalizar(estadoCierre, ahora);
+            cuestionarioRepository.save(cuestionario);
+            throw new IllegalStateException("Se agotó el tiempo para completar el cuestionario.");
+        }
+
+        // Flujo 1.B: paso la fecha de cierre de la evaluacion. Se cierra y se avisa.
+        if(cuestionario.estaVencido(ahora)){
+            cuestionario.finalizar(estadoCierre, ahora);
+            cuestionarioRepository.save(cuestionario);
+            throw new IllegalStateException("La evaluación ya cerró y el cuestionario no está disponible.");
+        }
+
+        // Solo al iniciar o reanudar (validarMaxAccesos = true): el +1 cuenta este ingreso,
+        // que todavia no se registro. Si se pasa del maximo, se cierra y se avisa.
+        if(validarMaxAccesos && cuestionario.getCantidadAccesos() + 1 > maxAccesos){
+            cuestionario.finalizar(estadoCierre, ahora);
+            cuestionarioRepository.save(cuestionario);
+            throw new IllegalStateException("Superó la cantidad máxima de ingresos permitidos.");
+        }
+    }
+
+    @Transactional(noRollbackFor = IllegalStateException.class)
+    public CuestionarioDTO.Inicio iniciarCuestionario(Long idCuestionario){
+        Cuestionario cuestionario = cuestionarioRepository.findById(idCuestionario)
+                                .orElseThrow(() -> new NoSuchElementException("No existe un cuestionario con ese ID"));
+
+        LocalDateTime ahora = LocalDateTime.now();
+        validarDisponibilidadYCerrarSiVencio(cuestionario, ahora, true);
+
+        if(cuestionario.getEstado() == EstadoCuestionario.ACTIVO){
+            cuestionario.iniciar(ahora);
+        }
+
+        cuestionario.registrarIngreso(ahora);
+        cuestionarioRepository.save(cuestionario);
+
+        return new CuestionarioDTO.Inicio(
+            idCuestionario, 
+            cuestionario.getBloques().size(),
+            calcularBloqueActual(cuestionario), 
+            cuestionario.getEvaluacion().getDuracionEnMinutos(),
+            cuestionario.getEstado(), 
+            cuestionario.getFechaHoraInicio());
+    }
+
+    private Integer calcularBloqueActual(Cuestionario cuestionario){
+        return cuestionario.obtenerBloqueSinResponder().orElse(cuestionario.getBloques().size());
+    }
 }
