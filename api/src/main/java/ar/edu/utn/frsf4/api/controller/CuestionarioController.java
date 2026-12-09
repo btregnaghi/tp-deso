@@ -1,13 +1,17 @@
 package ar.edu.utn.frsf4.api.controller;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import ar.edu.utn.frsf4.api.dto.CuestionarioDTO;
 import ar.edu.utn.frsf4.api.dto.ValidarCandidatosRequestDTO;
 import ar.edu.utn.frsf4.api.dto.ValidarCandidatosResponseDTO;
-
 import ar.edu.utn.frsf4.api.service.CuestionarioService;
-import ar.edu.utn.frsf4.api.dto.CuestionarioDTO;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/cuestionarios")
@@ -46,4 +50,12 @@ public class CuestionarioController {
                 }
 
 
+    @GetMapping("/{idCuestionario}/bloques/{numeroBloque}")
+    public ResponseEntity<CuestionarioDTO.Bloque>
+            obtenerBloque(@PathVariable Long idCuestionario,@PathVariable Integer numeroBloque){
+                    
+                    CuestionarioDTO.Bloque bloque = cuestionarioService.obtenerBloque(idCuestionario, numeroBloque);
+                    
+                    return  ResponseEntity.ok(bloque);
+                }
 }

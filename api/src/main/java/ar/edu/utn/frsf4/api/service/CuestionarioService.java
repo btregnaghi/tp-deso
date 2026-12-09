@@ -11,9 +11,13 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.utn.frsf4.api.dto.CandidatoDTO;
 import ar.edu.utn.frsf4.api.dto.CuestionarioDTO;
 import ar.edu.utn.frsf4.api.dto.ValidarCandidatosResponseDTO;
+import ar.edu.utn.frsf4.api.model.Bloque;
 import ar.edu.utn.frsf4.api.model.Candidato;
 import ar.edu.utn.frsf4.api.model.Cuestionario;
+import ar.edu.utn.frsf4.api.model.ItemOpcion;
+import ar.edu.utn.frsf4.api.model.ItemPregunta;
 import ar.edu.utn.frsf4.api.model.enums.EstadoCuestionario;
+import ar.edu.utn.frsf4.api.model.enums.TipoPregunta;
 import ar.edu.utn.frsf4.api.repository.CandidatoRepository;
 import ar.edu.utn.frsf4.api.repository.CuestionarioRepository;
 
@@ -175,5 +179,47 @@ public class CuestionarioService {
 
     private Integer calcularBloqueActual(Cuestionario cuestionario){
         return cuestionario.obtenerBloqueSinResponder().orElse(cuestionario.getBloques().size());
+    }
+
+    @Transactional(noRollbackFor = IllegalStateException.class)
+    public CuestionarioDTO.Bloque obtenerBloque(Long idCuestionario, Integer numeroBloque){
+        Cuestionario cuestionario = cuestionarioRepository.findById(idCuestionario)
+                                .orElseThrow(() -> new NoSuchElementException("No existe un cuestionario con ese ID"));
+
+        LocalDateTime ahora = LocalDateTime.now();
+        //Pedir un bloque no cuenta como acceso, por eso esta en false
+        validarDisponibilidadYCerrarSiVencio(cuestionario, ahora, false); 
+
+        // Sin iniciar no corre el reloj asi que no se pueden ver las preguntas
+        if (cuestionario.getEstado() == EstadoCuestionario.ACTIVO) {
+            throw new IllegalStateException("Primero hay que iniciar el cuestionario.");
+        }
+
+        Bloque bloque = cuestionario.getBloques().stream()
+                        .filter(b -> b.getNroBloque().equals(numeroBloque))
+                        .findFirst()
+                        .orElseThrow(() -> new NoSuchElementException("No existe el bloque " + numeroBloque + " en el cuestionario"));
+
+        return new CuestionarioDTO.Bloque(
+            bloque.getId(), 
+            bloque.getItemsPregunta().stream().map(this::convertirADTO).toList());
+    }
+
+    private CuestionarioDTO.ItemOpcion convertirADTO(ItemOpcion itemOpcion){
+        return new CuestionarioDTO.ItemOpcion(
+            itemOpcion.getId(), 
+            itemOpcion.getOpcion().getOrdenVisualizacion(),
+            itemOpcion.getOpcion().getTexto(),
+            itemOpcion.getRespondido());
+    }
+
+    private CuestionarioDTO.ItemPregunta convertirADTO(ItemPregunta itemPregunta){
+        return new CuestionarioDTO.ItemPregunta(
+            itemPregunta.getId(),
+            itemPregunta.getOrdenVisualizacion(),
+            itemPregunta.getPregunta().getTexto(),
+            itemPregunta.getPregunta().getTipo() == TipoPregunta.OPCION_MULTIPLE,
+            itemPregunta.getItemsOpcion().stream().map(this::convertirADTO).toList()
+        );
     }
 }
