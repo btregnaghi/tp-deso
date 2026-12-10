@@ -58,6 +58,11 @@ public class Pregunta {
     @JoinColumn(name = "factor_id", nullable = false)
     private Factor factor;
 
+    // Conjunto reutilizable de alternativas seleccionado para la pregunta.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "opcion_respuesta_id")
+    private OpcionRespuesta opcionRespuesta;
+
     // composición: las opciones nacen y mueren con la pregunta
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "pregunta_id", nullable = false)
