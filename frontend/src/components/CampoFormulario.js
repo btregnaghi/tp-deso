@@ -18,12 +18,14 @@ export default function CampoFormulario({
     max,
     step,
     opciones = [],
-    filas = 4
+    filas = 4,
+    inputRef
 }) {
 
     const tieneError = Boolean(error);
 
     const propiedadesComunes = {
+        ref: inputRef,
         id: id,
         name: id,
         value: valor,

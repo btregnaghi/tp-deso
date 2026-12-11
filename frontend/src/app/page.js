@@ -1,68 +1,61 @@
-import Image from "next/image";
+import Link from "next/link";
 import styles from "./page.module.css";
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
+    <div className={styles.pagina}>
+      <header className={styles.encabezado}>
+        <div className={styles.logo}>
+          Capit@l Humano
+          <span>Gestión de evaluaciones</span>
+        </div>
+
+        <nav className={styles.navegacion}>
+          <Link href="/">Inicio</Link>
+          <Link href="/competencias">Competencias</Link>
+          <Link href="/preguntas">Preguntas</Link>
+          <Link href="/evaluaciones">Evaluaciones</Link>
+          <span className={styles.consultor}>Consultor</span>
+        </nav>
+      </header>
+
+      <main className={styles.contenido}>
+        <section className={styles.bienvenida}>
+          <h1>Sistema de Evaluación de Perfiles</h1>
           <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+            Plataforma de gestión de competencias, factores, preguntas y
+            evaluaciones de candidatos para puestos vacantes.
           </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </section>
+
+        <section className={styles.tarjetas}>
+          <Link href="/competencias" className={styles.tarjeta}>
+            <span className={styles.codigoCu}>CU 013</span>
+            <h2>Dar de alta competencia</h2>
+            <p>
+              Registre nuevas competencias técnicas y actitudinales en el
+              sistema.
+            </p>
+          </Link>
+
+          <Link href="/preguntas" className={styles.tarjeta}>
+            <span className={styles.codigoCu}>CU 020 / CU 023</span>
+            <h2>Gestionar preguntas</h2>
+            <p>
+              Busque preguntas por competencia, factor o nombre y realice bajas
+              lógicas con auditoría.
+            </p>
+          </Link>
+
+          <Link href="/evaluaciones" className={styles.tarjeta}>
+            <span className={styles.codigoCu}>CU 025</span>
+            <h2>Evaluar candidatos</h2>
+            <p>
+              Seleccione candidatos, valide cuestionarios vigentes y asigne la
+              función laboral.
+            </p>
+          </Link>
+        </section>
       </main>
     </div>
   );

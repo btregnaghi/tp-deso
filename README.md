@@ -46,6 +46,29 @@ docker exec evaluaciones-db psql -U postgres -d evaluaciones -v ON_ERROR_STOP=1 
 
 > Se copian los archivos al contenedor en lugar de usar `<` porque en PowerShell la redirección no funciona igual que en Bash y se pierden las tildes.
 
+### Alternativa sin Docker (PostgreSQL instalado localmente)
+
+Si ya tenés PostgreSQL instalado en Windows (por ejemplo en el puerto `5432`):
+
+1. Creá la base `evaluaciones` (una sola vez):
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -p 5432 -c "CREATE DATABASE evaluaciones;"
+```
+
+2. Creá las tablas y cargá los datos de prueba:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/schema.sql
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/seed.sql
+```
+
+3. Antes de levantar el backend, configurá la variable de entorno `DB_URL`:
+
+```powershell
+$env:DB_URL="jdbc:postgresql://localhost:5432/evaluaciones"
+```
+
 ## 2. Backend
 
 Desde la carpeta `api`:
@@ -55,10 +78,12 @@ $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"
 .\mvnw spring-boot:run "-Dspring-boot.run.jvmArguments=-Duser.timezone=America/Argentina/Buenos_Aires"
 ```
 
+> Si tu entorno local tiene JDK 21 en lugar de JDK 25, podés pasar `-Djava.version=21` al comando de Maven (o descargar JDK 25 en IntelliJ IDEA).
+
 La API queda en `http://localhost:8080`.
 
-- Las credenciales de la base se leen de las variables de entorno `DB_USERNAME` y `DB_PASSWORD`.
-- El parámetro `user.timezone` es necesario en Windows con la hora de Argentina: Java toma la zona `America/Buenos_Aires`, que PostgreSQL 17 rechaza al conectarse, y el backend no arranca.
+- Las credenciales de la base se leen de `DB_USERNAME`, `DB_PASSWORD` y `DB_URL` (por defecto apuntan a `localhost:6432/evaluaciones`, usuario `postgres` y contraseña `postgres`).
+- El parámetro `user.timezone` es necesario en Windows con la hora de Argentina: Java toma la zona `America/Buenos_Aires`, que PostgreSQL rechaza al conectarse, y el backend no arranca.
 
 ## 3. Frontend
 
@@ -73,8 +98,10 @@ npm run dev
 
 | Página | Caso de uso |
 |---|---|
+| `http://localhost:3000` | Inicio / Menú principal |
+| `http://localhost:3000/competencias` | CU013 Dar de alta competencia |
 | `http://localhost:3000/evaluaciones` | CU025 Evaluar candidatos |
-| `http://localhost:3000/preguntas` | CU020 Gestionar preguntas |
+| `http://localhost:3000/preguntas` | CU020 Gestionar preguntas / CU023 Dar de baja pregunta |
 
 ## 4. Tests
 
@@ -88,6 +115,20 @@ $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"
 Los tests unitarios de la capa de servicio usan JUnit y Mockito. El test de arranque de la aplicación (`ApiApplicationTests`) necesita la base levantada.
 
 ## 5. Endpoints por caso de uso
+
+### CU013 Dar de alta competencia
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/competencias/select` | Lista competencias activas ordenadas alfabéticamente por nombre |
+| GET | `/api/competencias/detalle?codigo=&nombre=` | Lista competencias activas con código, nombre, descripción y tipo |
+| POST | `/api/competencias` | Da de alta una competencia (normaliza literales a mayúsculas y valida unicidad). Body: `{"codigo":"COMP09","nombre":"ARQUITECTURA","descripcion":"PATRONES","tipo":"TECNICA"}`. Devuelve 201. |
+
+Ejemplo en PowerShell:
+
+```powershell
+curl.exe -X POST localhost:8080/api/competencias -H "Content-Type: application/json" -d '{\"codigo\":\"COMP09\",\"nombre\":\"ARQUITECTURA DE SOFTWARE\",\"descripcion\":\"PATRONES Y DISEÑO EN CAPAS\",\"tipo\":\"TECNICA\"}'
+```
 
 ### CU020 Gestionar preguntas
 
