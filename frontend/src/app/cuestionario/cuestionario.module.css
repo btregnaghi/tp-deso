@@ -1,0 +1,139 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #ffffff;
+    color: #222222;
+    color-scheme: light;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.contenido {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 85%;
+    max-width: 820px;
+    margin: 50px auto;
+}
+
+.cargando {
+    color: #555555;
+    font-size: 15px;
+}
+
+.tarjeta {
+    width: 100%;
+    padding: 32px;
+    background-color: #ffffff;
+    border: 1px solid #bbbbbb;
+    border-radius: 3px;
+}
+
+.tarjeta h1 {
+    font-size: 28px;
+    font-weight: normal;
+    margin-bottom: 10px;
+}
+
+.subtitulo {
+    color: #555555;
+    font-size: 15px;
+    margin-bottom: 24px;
+}
+
+.etiquetaEstado {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 10px;
+    background-color: #e1eaf5;
+    color: #174675;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.detalles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 18px;
+    background-color: #f8f9fb;
+    border: 1px solid #e2e6ec;
+    border-radius: 3px;
+}
+
+.detalles dt {
+    font-size: 12px;
+    color: #666666;
+    margin-bottom: 4px;
+}
+
+.detalles dd {
+    font-size: 15px;
+    font-weight: bold;
+    color: #222222;
+}
+
+.aviso {
+    padding: 14px 16px;
+    background-color: #fff8e6;
+    border: 1px solid #e6cb80;
+    border-radius: 3px;
+    color: #5c4500;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+}
+
+.acciones {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.botonPrimario,
+.botonSecundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 20px;
+    border-radius: 3px;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.botonPrimario {
+    margin-top: 16px;
+    background-color: #174675;
+    color: #ffffff;
+    border: 1px solid #174675;
+}
+
+.botonSecundario {
+    background-color: #e5e5e5;
+    color: #222222;
+    border: 1px solid #aaaaaa;
+}
+
+.botonSecundario:hover {
+    background-color: #d0d0d0;
+}
+
+.piePagina {
+    padding: 20px 8%;
+    border-top: 1px solid #eeeeee;
+    color: #777777;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    .detalles {
+        grid-template-columns: 1fr;
+    }
+}

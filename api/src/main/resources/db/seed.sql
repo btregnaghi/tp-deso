@@ -24,10 +24,22 @@ BEGIN;
 
 SET TIME ZONE 'America/Argentina/Buenos_Aires';
 
-TRUNCATE registro_auditoria, cuestionario, evaluacion, candidato, caracteristica_puesto,
+TRUNCATE registro_auditoria, usuario_consultor, cuestionario, evaluacion, candidato, caracteristica_puesto,
          puesto, opcion, pregunta, alternativa_respuesta, opcion_respuesta,
          factor, competencia, empresa
 RESTART IDENTITY CASCADE;
+
+-- =====================================================================
+-- Usuarios Consultores (LDAP simulado para CU001)
+-- Claves de prueba:
+--   ADMIN  / Admin2026
+--   GARCIA / Garcia2026
+--   RUIZ   / Ruiz2026
+-- =====================================================================
+INSERT INTO usuario_consultor (id, usuario, contrasena_hash, nombre_completo, activo) VALUES
+    (1, 'ADMIN',  encode(sha256('Admin2026'::bytea), 'hex'),  'Administrador del Sistema', TRUE),
+    (2, 'GARCIA', encode(sha256('Garcia2026'::bytea), 'hex'), 'Consultor García',          TRUE),
+    (3, 'RUIZ',   encode(sha256('Ruiz2026'::bytea), 'hex'),   'Consultor Ruiz',            TRUE);
 
 -- =====================================================================
 -- Empresas
@@ -458,5 +470,6 @@ SELECT setval(pg_get_serial_sequence('caracteristica_puesto', 'id'), (SELECT MAX
 SELECT setval(pg_get_serial_sequence('candidato', 'id'),             (SELECT MAX(id) FROM candidato));
 SELECT setval(pg_get_serial_sequence('evaluacion', 'id'),            (SELECT MAX(id) FROM evaluacion));
 SELECT setval(pg_get_serial_sequence('cuestionario', 'id'),          (SELECT MAX(id) FROM cuestionario));
+SELECT setval(pg_get_serial_sequence('usuario_consultor', 'id'),     (SELECT MAX(id) FROM usuario_consultor));
 
 COMMIT;

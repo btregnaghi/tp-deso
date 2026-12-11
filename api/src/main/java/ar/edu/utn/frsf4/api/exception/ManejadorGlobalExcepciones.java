@@ -1,9 +1,11 @@
 package ar.edu.utn.frsf4.api.exception;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.List;
 import java.util.Map;
@@ -34,6 +36,22 @@ public class ManejadorGlobalExcepciones {
 
         return ResponseEntity.status(409)
                 .body(Map.of("mensaje", e.getMessage()));
+    }
+
+    @ExceptionHandler(AutenticacionException.class)
+    public ResponseEntity<Map<String, String>> manejarErrorAutenticacion(
+            AutenticacionException e) {
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("mensaje", e.getMessage()));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, String>> manejarArchivoMuyGrande(
+            MaxUploadSizeExceededException e) {
+
+        return ResponseEntity.badRequest()
+                .body(Map.of("mensaje", "El archivo supera el tamaño máximo permitido."));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

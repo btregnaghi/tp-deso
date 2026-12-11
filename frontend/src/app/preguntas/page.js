@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import CampoFormulario from "../../components/CampoFormulario";
 import VentanaModal from "../../components/VentanaModal";
+import { obtenerHeadersAuth } from "../../lib/auth";
 
 import styles from "./preguntas.module.css";
 
@@ -365,7 +366,8 @@ export default function GestionarPreguntas() {
             const respuesta = await fetch(
                 `/api/preguntas/${preguntaAEliminar.id}`,
                 {
-                    method: "DELETE"
+                    method: "DELETE",
+                    headers: obtenerHeadersAuth()
                 }
             );
 

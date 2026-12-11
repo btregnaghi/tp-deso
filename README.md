@@ -73,6 +73,9 @@ npm run dev
 
 | Página | Caso de uso |
 |---|---|
+| `http://localhost:3000/login/consultor` | CU001 Autenticar usuario (Consultor) |
+| `http://localhost:3000/login/candidato` | CU001 Autenticar usuario (Candidato) |
+| `http://localhost:3000/candidatos/importar` | CU006 Importar candidatos |
 | `http://localhost:3000/evaluaciones` | CU025 Evaluar candidatos |
 | `http://localhost:3000/preguntas` | CU020 Gestionar preguntas |
 
@@ -88,6 +91,20 @@ $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"
 Los tests unitarios de la capa de servicio usan JUnit y Mockito. El test de arranque de la aplicación (`ApiApplicationTests`) necesita la base levantada.
 
 ## 5. Endpoints por caso de uso
+
+### CU001 Autenticar usuario
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/auth/login` | Autentica un consultor (`tipoAcceso: "CONSULTOR"`) o candidato (`tipoAcceso: "CANDIDATO"`) y devuelve token y datos de sesión. |
+| POST | `/api/auth/logout` | Invalida la sesión asociada al header `X-Auth-Token`. Devuelve 204. |
+| GET | `/api/auth/sesion` | Verifica y devuelve los datos de la sesión activa para el header `X-Auth-Token`. |
+
+### CU006 Importar candidatos
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/candidatos/importar` | Importa candidatos desde un archivo CSV (`multipart/form-data`, campo `archivo`) separado por `;` y devuelve creados, actualizados y eliminados. |
 
 ### CU020 Gestionar preguntas
 
@@ -147,6 +164,14 @@ El `seed.sql` carga datos para probar los caminos principales y los de error de 
 - Eliminado, que no aparece en las búsquedas: Herrera.
 - Libres para evaluar: Benítez, Castro, Sosa, Romero y los que ya completaron su cuestionario.
 - Dos candidatos con apellido Gómez, para probar la búsqueda sin tildes (`gomez`).
+
+**Consultores (CU001 - LDAP simulado)**
+
+| Usuario | Contraseña |
+|---|---|
+| `ADMIN` | `Admin2026` |
+| `GARCIA` | `Garcia2026` |
+| `RUIZ` | `Ruiz2026` |
 
 **Cuestionarios para ingresar como candidato**
 
