@@ -1,150 +1,240 @@
-.page {
-  --background: #fafafa;
-  --foreground: #fff;
 
-  --text-primary: #000;
-  --text-secondary: #666;
+/* ==========================================
+   ESTILOS GENERALES
+   ========================================== */
 
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
+.pagina {
+    display: flex;
+    flex-direction: column;
 
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-geist-sans);
-  background-color: var(--background);
+    min-height: 100vh;
+
+    background-color: #ffffff;
+    color: #222222;
+    color-scheme: light;
+
+    font-family: Arial, Helvetica, sans-serif;
 }
 
-.main {
-  display: flex;
-  flex: 1;
-  width: 100%;
-  max-width: 800px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  background-color: var(--foreground);
-  padding: 120px 60px;
+
+/* ==========================================
+   CONTENIDO PRINCIPAL
+   ========================================== */
+
+.contenido {
+    flex: 1;
+
+    width: 85%;
+    max-width: 1200px;
+
+    margin: 60px auto;
 }
 
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 24px;
+
+/* ==========================================
+   PRESENTACIÓN DEL SISTEMA
+   ========================================== */
+
+.presentacion {
+    text-align: center;
+
+    margin-bottom: 45px;
 }
 
-.intro h1 {
-  max-width: 320px;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 48px;
-  letter-spacing: -2.4px;
-  text-wrap: balance;
-  color: var(--text-primary);
+.presentacion h1 {
+    font-size: 30px;
+    font-weight: normal;
+
+    margin-bottom: 15px;
 }
 
-.intro p {
-  max-width: 440px;
-  font-size: 18px;
-  line-height: 32px;
-  text-wrap: balance;
-  color: var(--text-secondary);
+.presentacion p {
+    color: #555555;
+
+    font-size: 17px;
+    line-height: 1.5;
 }
 
-.intro a {
-  font-weight: 500;
-  color: var(--text-primary);
+.presentacion .indicacion {
+    margin-top: 20px;
+
+    font-size: 15px;
 }
 
-.ctas {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  max-width: 440px;
-  gap: 16px;
-  font-size: 14px;
+
+/* ==========================================
+   PERFILES DE ACCESO
+   ========================================== */
+
+.perfiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 35px;
+
+    max-width: 850px;
+
+    margin: 0 auto;
 }
 
-.ctas a {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 128px;
-  border: 1px solid transparent;
-  transition: 0.2s;
-  cursor: pointer;
-  width: fit-content;
-  font-weight: 500;
+
+/* ==========================================
+   TARJETAS DE ACCESO
+   ========================================== */
+
+.tarjeta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 20px;
+
+    padding: 35px 30px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #bbbbbb;
+    border-radius: 3px;
+
+    text-align: center;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-a.primary {
-  background: var(--text-primary);
-  color: var(--background);
-  gap: 8px;
+.tarjeta:hover {
+    border-color: #174675;
+
+    box-shadow: 0 3px 12px rgba(23, 70, 117, 0.08);
 }
 
-a.secondary {
-  border-color: var(--button-secondary-border);
+.tarjeta h2 {
+    color: #174675;
+
+    font-size: 24px;
+    font-weight: normal;
 }
 
-/* Enable hover only on non-touch devices */
-@media (hover: hover) and (pointer: fine) {
-  a.primary:hover {
-    background: var(--button-primary-hover);
-    border-color: transparent;
-  }
+.tarjeta p {
+    flex: 1;
 
-  a.secondary:hover {
-    background: var(--button-secondary-hover);
-    border-color: transparent;
-  }
+    color: #555555;
+
+    font-size: 15px;
+    line-height: 1.6;
 }
 
-@media (max-width: 600px) {
-  .main {
-    padding: 48px 24px;
-  }
 
-  .intro {
-    gap: 16px;
-  }
+/* ==========================================
+   ICONOS DE LOS PERFILES
+   ========================================== */
 
-  .intro h1 {
-    font-size: 32px;
-    line-height: 40px;
-    letter-spacing: -1.92px;
-  }
+.icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 85px;
+    height: 85px;
+
+    background-color: #e1eaf5;
+    color: #174675;
+
+    border-radius: 50%;
 }
 
-@media (prefers-color-scheme: dark) {
-  .logo {
-    filter: invert();
-  }
 
-  .page {
-    --background: #000;
-    --foreground: #000;
+/* ==========================================
+   BOTONES DE ACCESO
+   ========================================== */
 
-    --text-primary: #ededed;
-    --text-secondary: #999;
+.boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
-  }
+    width: 100%;
+    max-width: 220px;
+    min-height: 36px;
+
+    margin-top: 10px;
+    padding: 7px 20px;
+
+    background-color: #e5e5e5;
+    color: #222222;
+
+    border: 1px solid #aaaaaa;
+    border-radius: 3px;
+
+    font-size: 16px;
+    font-family: inherit;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
 }
 
-.code {
-  font-family: var(--font-geist-mono);
-  font-size: 0.9em;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  padding: 0.1em 0.4em;
-  border-radius: 6px;
+.boton:hover {
+    background-color: #d0d0d0;
+}
+
+.boton:focus-visible {
+    outline: 2px solid #174675;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   PIE DE PÁGINA
+   ========================================== */
+
+.piePagina {
+    padding: 20px 8%;
+
+    border-top: 1px solid #eeeeee;
+
+    color: #777777;
+
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   DISEÑO RESPONSIVO
+   ========================================== */
+
+@media (max-width: 700px) {
+
+    .contenido {
+        margin: 35px auto;
+    }
+
+    .presentacion {
+        margin-bottom: 30px;
+    }
+
+    .presentacion h1 {
+        font-size: 26px;
+    }
+
+    .perfiles {
+        grid-template-columns: 1fr;
+
+        gap: 20px;
+
+        max-width: 420px;
+    }
+
+    .tarjeta {
+        padding: 25px 20px;
+    }
+
+    .boton {
+        max-width: 100%;
+    }
+
 }

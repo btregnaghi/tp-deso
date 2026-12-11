@@ -1,69 +1,156 @@
-import Image from "next/image";
+
+import Link from "next/link";
+import Encabezado from "../components/Encabezado";
 import styles from "./page.module.css";
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+    return (
+
+        <div className={styles.pagina}>
+
+            <Encabezado mostrarInicio={false} />
+
+            <main className={styles.contenido}>
+
+                {/* PRESENTACIÓN DEL SISTEMA */}
+
+                <section className={styles.presentacion}>
+
+                    <h1>
+                        Bienvenido a Capit@l Humano
+                    </h1>
+
+                    <p>
+                        Sistema de gestión de evaluaciones de perfiles
+                    </p>
+
+                    <p className={styles.indicacion}>
+                        Seleccione su perfil para ingresar al sistema.
+                    </p>
+
+                </section>
+
+                {/* PERFILES DE ACCESO */}
+
+                <section
+                    className={styles.perfiles}
+                    aria-label="Perfiles de acceso"
+                >
+
+                    {/* ACCESO DEL CONSULTOR */}
+
+                    <article className={styles.tarjeta}>
+
+                        <div className={styles.icono}>
+
+                            <svg
+                                width="42"
+                                height="42"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+
+                                <rect
+                                    x="3"
+                                    y="7"
+                                    width="18"
+                                    height="14"
+                                    rx="2"
+                                />
+
+                                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+
+                                <path d="M3 13h18" />
+
+                                <path d="M10 13v2h4v-2" />
+
+                            </svg>
+
+                        </div>
+
+                        <h2>Consultor</h2>
+
+                        <p>
+                            Gestione candidatos, puestos, competencias,
+                            preguntas y evaluaciones.
+                        </p>
+
+                        <Link
+                            href="/login/consultor"
+                            className={styles.boton}
+                            aria-label="Ingresar como consultor"
+                        >
+                            Ingresar
+                        </Link>
+
+                    </article>
+
+                    {/* ACCESO DEL CANDIDATO */}
+
+                    <article className={styles.tarjeta}>
+
+                        <div className={styles.icono}>
+
+                            <svg
+                                width="42"
+                                height="42"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+
+                                <circle
+                                    cx="12"
+                                    cy="8"
+                                    r="4"
+                                />
+
+                                <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+
+                            </svg>
+
+                        </div>
+
+                        <h2>Candidato</h2>
+
+                        <p>
+                            Acceda a su cuestionario y complete
+                            la evaluación asignada.
+                        </p>
+
+                        <Link
+                            href="/login/candidato"
+                            className={styles.boton}
+                            aria-label="Ingresar como candidato"
+                        >
+                            Ingresar
+                        </Link>
+
+                    </article>
+
+                </section>
+
+            </main>
+
+            {/* PIE DE PÁGINA */}
+
+            <footer className={styles.piePagina}>
+
+                Capit@l Humano — Gestión de evaluaciones de perfiles
+
+            </footer>
+
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+
+    );
 }
