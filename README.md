@@ -51,6 +51,7 @@ docker exec evaluaciones-db psql -U postgres -d evaluaciones -v ON_ERROR_STOP=1 
 Si ya tenés PostgreSQL instalado en Windows (por ejemplo en el puerto `5432`):
 
 ```powershell
+$env:PGCLIENTENCODING="UTF8"
 $env:PGPASSWORD="tu_contraseña_de_postgres"
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -p 5432 -c "CREATE DATABASE evaluaciones;"
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/schema.sql
