@@ -718,7 +718,7 @@ export default function EvaluacionesPage() {
 
                 <nav>
 
-                    <Link href="/">Inicio</Link>
+                    <Link href="/consultor">Inicio</Link>
 
                     <Link href="/preguntas">
                         Preguntas
@@ -1286,7 +1286,7 @@ export default function EvaluacionesPage() {
                     <div className={styles.accionesEtapa}>
 
                         <Link
-                            href="/"
+                            href="/consultor"
                             className={styles.botonCancelar}
                         >
                             Cancelar

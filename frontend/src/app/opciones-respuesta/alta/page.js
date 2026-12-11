@@ -702,7 +702,7 @@ export default function AltaOpcionRespuesta() {
 
                 <nav className={styles.navegacion}>
 
-                    <Link href="/">
+                    <Link href="/consultor">
                         Inicio
                     </Link>
 
