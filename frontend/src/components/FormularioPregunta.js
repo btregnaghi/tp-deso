@@ -793,7 +793,7 @@ export default function FormularioPregunta({
 
                 <nav className={estilosGenerales.navegacion}>
 
-                    <Link href="/">Inicio</Link>
+                    <Link href="/consultor">Inicio</Link>
 
                     <Link href="/preguntas">
                         Preguntas

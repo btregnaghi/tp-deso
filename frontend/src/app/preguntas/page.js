@@ -465,7 +465,7 @@ export default function GestionarPreguntas() {
 
                 <nav className={styles.navegacion}>
 
-                    <Link href="/">Inicio</Link>
+                    <Link href="/consultor">Inicio</Link>
 
                     <Link href="/preguntas">Preguntas</Link>
 

@@ -169,7 +169,7 @@ export default function GestionarOpcionesRespuesta() {
 
     function salir() {
 
-        router.push("/");
+        router.push("/consultor");
 
     }
 
@@ -193,7 +193,7 @@ export default function GestionarOpcionesRespuesta() {
 
                 <nav className={styles.navegacion}>
 
-                    <Link href="/">
+                    <Link href="/consultor">
                         Inicio
                     </Link>
 

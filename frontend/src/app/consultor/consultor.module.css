@@ -1,0 +1,143 @@
+
+/* ==========================================
+   ESTILOS GENERALES
+   ========================================== */
+
+.pagina {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100vh;
+
+    background-color: #ffffff;
+    color: #222222;
+    color-scheme: light;
+
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* ==========================================
+   CONTENIDO PRINCIPAL
+   ========================================== */
+
+.contenido {
+    flex: 1;
+
+    width: 85%;
+    max-width: 1200px;
+
+    margin: 40px auto;
+}
+
+
+/* ==========================================
+   PRESENTACIÓN DEL PANEL
+   ========================================== */
+
+.presentacion {
+    margin-bottom: 35px;
+}
+
+.presentacion h1 {
+    margin-bottom: 12px;
+
+    font-size: 30px;
+    font-weight: normal;
+}
+
+.presentacion p {
+    color: #555555;
+
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   GRUPOS DE OPERACIONES
+   ========================================== */
+
+.grupo {
+    margin-bottom: 35px;
+}
+
+.grupo:last-child {
+    margin-bottom: 0;
+}
+
+.tituloGrupo {
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid #eeeeee;
+
+    color: #174675;
+
+    font-size: 19px;
+    font-weight: normal;
+}
+
+
+/* ==========================================
+   DISTRIBUCIÓN DE LOS MÓDULOS
+   ========================================== */
+
+.modulos {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+}
+
+
+/* ==========================================
+   PIE DE PÁGINA
+   ========================================== */
+
+.piePagina {
+    padding: 20px 8%;
+
+    border-top: 1px solid #eeeeee;
+
+    color: #777777;
+
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   DISEÑO RESPONSIVO
+   ========================================== */
+
+@media (max-width: 700px) {
+
+    .contenido {
+        margin: 30px auto;
+    }
+
+    .presentacion {
+        margin-bottom: 30px;
+    }
+
+    .presentacion h1 {
+        font-size: 26px;
+    }
+
+    .tituloGrupo {
+        font-size: 18px;
+    }
+
+    .modulos {
+        grid-template-columns: 1fr;
+
+        gap: 15px;
+    }
+
+    .grupo {
+        margin-bottom: 30px;
+    }
+
+}
