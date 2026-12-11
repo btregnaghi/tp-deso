@@ -4,14 +4,14 @@ Trabajo Práctico de Desarrollo de Software 2026 de la carrera Ingeniería en Si
 
 | Carpeta | Contenido |
 |---|---|
-| `api/` | Backend: Spring Boot 4 con API REST, Java 25, Spring Data JPA |
+| `api/` | Backend: Spring Boot 4 con API REST, Java 21, Spring Data JPA |
 | `frontend/` | Frontend: Next.js 16 y React 19, con Tailwind |
 | `api/src/main/resources/db/` | Scripts de la base de datos: `schema.sql` (tablas) y `seed.sql` (datos de prueba) |
 
 ## Requisitos
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (para la base PostgreSQL)
-- JDK 25 (Maven no hace falta instalarlo: se usa el wrapper `mvnw` del proyecto)
+- JDK 21 (Maven no hace falta instalarlo: se usa el wrapper `mvnw` del proyecto)
 - Node.js 20.9 o superior
 
 Los comandos de este README están pensados para la terminal integrada de VS Code (PowerShell) y se corren desde la raíz del repositorio, salvo que se indique otra carpeta.
@@ -50,17 +50,11 @@ docker exec evaluaciones-db psql -U postgres -d evaluaciones -v ON_ERROR_STOP=1 
 
 Si ya tenés PostgreSQL instalado en Windows (por ejemplo en el puerto `5432`):
 
-1. Creá la base `evaluaciones` (una sola vez):
-
 ```powershell
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -p 5432 -c "CREATE DATABASE evaluaciones;"
-```
-
-2. Creá las tablas y cargá los datos de prueba:
-
-```powershell
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/schema.sql
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/seed.sql
+$env:PGPASSWORD="tu_contraseña_de_postgres"
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -p 5432 -c "CREATE DATABASE evaluaciones;"
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/schema.sql
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/seed.sql
 ```
 
 3. Antes de levantar el backend, configurá la variable de entorno `DB_URL`:
@@ -74,11 +68,11 @@ $env:DB_URL="jdbc:postgresql://localhost:5432/evaluaciones"
 Desde la carpeta `api`:
 
 ```powershell
+# Solo si usás PostgreSQL local en el puerto 5432 (sin Docker):
+# $env:DB_URL="jdbc:postgresql://localhost:5432/evaluaciones"
 $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"
 .\mvnw spring-boot:run "-Dspring-boot.run.jvmArguments=-Duser.timezone=America/Argentina/Buenos_Aires"
 ```
-
-> Si tu entorno local tiene JDK 21 en lugar de JDK 25, podés pasar `-Djava.version=21` al comando de Maven (o descargar JDK 25 en IntelliJ IDEA).
 
 La API queda en `http://localhost:8080`.
 
@@ -124,10 +118,11 @@ Los tests unitarios de la capa de servicio usan JUnit y Mockito. El test de arra
 | GET | `/api/competencias/detalle?codigo=&nombre=` | Lista competencias activas con código, nombre, descripción y tipo |
 | POST | `/api/competencias` | Da de alta una competencia (normaliza literales a mayúsculas y valida unicidad). Body: `{"codigo":"COMP09","nombre":"ARQUITECTURA","descripcion":"PATRONES","tipo":"TECNICA"}`. Devuelve 201. |
 
-Ejemplo en PowerShell:
+Ejemplo en PowerShell (funciona en Windows PowerShell 5.1 y PowerShell 7):
 
 ```powershell
-curl.exe -X POST localhost:8080/api/competencias -H "Content-Type: application/json" -d '{\"codigo\":\"COMP09\",\"nombre\":\"ARQUITECTURA DE SOFTWARE\",\"descripcion\":\"PATRONES Y DISEÑO EN CAPAS\",\"tipo\":\"TECNICA\"}'
+$body = @{ codigo = "COMP10"; nombre = "SEGURIDAD INFORMATICA"; descripcion = "BUENAS PRACTICAS OWASP"; tipo = "TECNICA" } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:8080/api/competencias" -Method Post -ContentType "application/json; charset=utf-8" -Body $body
 ```
 
 ### CU020 Gestionar preguntas
