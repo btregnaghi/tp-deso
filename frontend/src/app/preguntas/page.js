@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import CampoFormulario from "../../components/CampoFormulario";
@@ -10,6 +10,8 @@ import VentanaModal from "../../components/VentanaModal";
 import styles from "./preguntas.module.css";
 
 export default function GestionarPreguntas() {
+
+    const router = useRouter();
 
     // ==========================================
     // CU020 - ESTADOS DE BÚSQUEDA
@@ -594,12 +596,14 @@ export default function GestionarPreguntas() {
 
                         </button>
 
+                        {/* CU021 - DAR DE ALTA PREGUNTA */}
+
                         <button
                             type="button"
                             disabled={buscando || eliminando}
-                            onClick={() => setMensaje(
-                                "CU021 pendiente de implementación."
-                            )}
+                            onClick={() =>
+                                router.push("/preguntas/alta")
+                            }
                         >
 
                             Nuevo
@@ -764,6 +768,8 @@ export default function GestionarPreguntas() {
 
                         <div className={styles.botonesGestion}>
 
+                            {/* CU023 - DAR DE BAJA PREGUNTA */}
+
                             <button
                                 type="button"
                                 disabled={
@@ -778,6 +784,8 @@ export default function GestionarPreguntas() {
 
                             </button>
 
+                            {/* CU022 - MODIFICAR PREGUNTA */}
+
                             <button
                                 type="button"
                                 disabled={
@@ -785,9 +793,11 @@ export default function GestionarPreguntas() {
                                     eliminando ||
                                     buscando
                                 }
-                                onClick={() => setMensaje(
-                                    "CU022 pendiente de implementación."
-                                )}
+                                onClick={() =>
+                                    router.push(
+                                        `/preguntas/modificar/${preguntaSeleccionada}`
+                                    )
+                                }
                             >
 
                                 Modificar
