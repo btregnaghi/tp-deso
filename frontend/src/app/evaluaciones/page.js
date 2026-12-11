@@ -720,8 +720,14 @@ export default function EvaluacionesPage() {
 
                     <Link href="/">Inicio</Link>
 
+                    <Link href="/competencias">Competencias</Link>
+
                     <Link href="/preguntas">
                         Preguntas
+                    </Link>
+
+                    <Link href="/evaluaciones">
+                        Evaluaciones
                     </Link>
 
                     <span>Consultor</span>

@@ -40,4 +40,22 @@ public class Competencia {
 
     // null mientras la competencia está activa (baja lógica)
     private LocalDate fechaBaja;
+
+    /**
+     * Crea una nueva competencia activa con todos sus datos obligatorios.
+     */
+    public Competencia(String codigo, String nombre, String descripcion, TipoCompetencia tipo) {
+        this.codigo = codigo;
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.tipo = tipo;
+        this.fechaBaja = null;
+    }
+
+    /**
+     * Indica si la competencia no posee baja lógica registrada.
+     */
+    public boolean estaActiva() {
+        return this.fechaBaja == null;
+    }
 }

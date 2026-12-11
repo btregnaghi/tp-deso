@@ -1,0 +1,236 @@
+/* ==========================================
+   ESTILOS GENERALES
+   ========================================== */
+
+.pagina {
+    min-height: 100vh;
+    background-color: #ffffff;
+    color: #222222;
+    color-scheme: light;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ==========================================
+   ENCABEZADO
+   ========================================== */
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 25px 8%;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.logo {
+    color: #174675;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.logo span {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.navegacion {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.navegacion a {
+    color: #222222;
+    text-decoration: none;
+}
+
+.navegacion a:hover {
+    color: #174675;
+    text-decoration: underline;
+}
+
+.consultor {
+    background-color: #44444e;
+    color: #ffffff;
+    padding: 6px 15px;
+    border-radius: 2px;
+}
+
+/* ==========================================
+   CONTENIDO PRINCIPAL
+   ========================================== */
+
+.contenido {
+    width: 85%;
+    max-width: 1100px;
+    margin: 40px auto;
+}
+
+.contenido h1 {
+    font-size: 30px;
+    font-weight: normal;
+    margin-bottom: 8px;
+}
+
+.subtitulo {
+    color: #555555;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+/* ==========================================
+   FORMULARIO DE ALTA (CU013)
+   ========================================== */
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px;
+    border: 1px solid #d5d5d5;
+    border-radius: 4px;
+    background-color: #fafafa;
+}
+
+.grillaCampos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 30px;
+    align-items: start;
+}
+
+.campoCompleto {
+    grid-column: 1 / -1;
+}
+
+.errorFormulario {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 12px;
+    border: 1px solid #f0b6b6;
+    border-radius: 3px;
+    background-color: #fff5f5;
+    color: #e52222;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.errorFormulario svg {
+    flex-shrink: 0;
+}
+
+.botonesFormulario {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+}
+
+.contenido button {
+    min-width: 130px;
+    min-height: 36px;
+    padding: 7px 20px;
+    background-color: #e5e5e5;
+    color: #222222;
+    border: 1px solid #aaaaaa;
+    border-radius: 3px;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.contenido button:hover:not(:disabled) {
+    background-color: #d0d0d0;
+}
+
+.contenido button.botonPrincipal {
+    background-color: #174675;
+    border-color: #174675;
+    color: #ffffff;
+}
+
+.contenido button.botonPrincipal:hover:not(:disabled) {
+    background-color: #113558;
+}
+
+.contenido button:disabled {
+    background-color: #eeeeee;
+    border-color: #cccccc;
+    color: #aaaaaa;
+    cursor: not-allowed;
+}
+
+.contenido button:focus-visible {
+    outline: 2px solid #174675;
+    outline-offset: 3px;
+}
+
+/* ==========================================
+   LISTADO INFORMATIVO
+   ========================================== */
+
+.resultados {
+    margin-top: 42px;
+    overflow-x: auto;
+}
+
+.resultados h2 {
+    font-size: 22px;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+.mensaje {
+    padding: 10px;
+    color: #333333;
+    background-color: #f5f5f5;
+    border: 1px solid #cccccc;
+    border-radius: 3px;
+    font-size: 14px;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.tabla th,
+.tabla td {
+    border: 1px solid #bbbbbb;
+    padding: 12px 14px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.tabla th {
+    background-color: #e5e5e5;
+    font-weight: normal;
+}
+
+.tabla tbody tr:nth-child(even) {
+    background-color: #f8f8f8;
+}
+
+/* ==========================================
+   RESPONSIVO
+   ========================================== */
+
+@media (max-width: 700px) {
+    .grillaCampos {
+        grid-template-columns: 1fr;
+    }
+
+    .botonesFormulario {
+        flex-wrap: wrap;
+        justify-content: stretch;
+    }
+
+    .botonesFormulario button {
+        flex: 1;
+    }
+}

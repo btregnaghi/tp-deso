@@ -4,14 +4,14 @@ Trabajo Práctico de Desarrollo de Software 2026 de la carrera Ingeniería en Si
 
 | Carpeta | Contenido |
 |---|---|
-| `api/` | Backend: Spring Boot 4 con API REST, Java 25, Spring Data JPA |
+| `api/` | Backend: Spring Boot 4 con API REST, Java 21, Spring Data JPA |
 | `frontend/` | Frontend: Next.js 16 y React 19, con Tailwind |
 | `api/src/main/resources/db/` | Scripts de la base de datos: `schema.sql` (tablas) y `seed.sql` (datos de prueba) |
 
 ## Requisitos
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (para la base PostgreSQL)
-- JDK 25 (Maven no hace falta instalarlo: se usa el wrapper `mvnw` del proyecto)
+- JDK 21 (Maven no hace falta instalarlo: se usa el wrapper `mvnw` del proyecto)
 - Node.js 20.9 o superior
 
 Los comandos de este README están pensados para la terminal integrada de VS Code (PowerShell) y se corren desde la raíz del repositorio, salvo que se indique otra carpeta.
@@ -46,19 +46,39 @@ docker exec evaluaciones-db psql -U postgres -d evaluaciones -v ON_ERROR_STOP=1 
 
 > Se copian los archivos al contenedor en lugar de usar `<` porque en PowerShell la redirección no funciona igual que en Bash y se pierden las tildes.
 
+### Alternativa sin Docker (PostgreSQL instalado localmente)
+
+Si ya tenés PostgreSQL instalado en Windows (por ejemplo en el puerto `5432`):
+
+```powershell
+$env:PGCLIENTENCODING="UTF8"
+$env:PGPASSWORD="tu_contraseña_de_postgres"
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -p 5432 -c "CREATE DATABASE evaluaciones;"
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/schema.sql
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/seed.sql
+```
+
+3. Antes de levantar el backend, configurá la variable de entorno `DB_URL`:
+
+```powershell
+$env:DB_URL="jdbc:postgresql://localhost:5432/evaluaciones"
+```
+
 ## 2. Backend
 
 Desde la carpeta `api`:
 
 ```powershell
+# Solo si usás PostgreSQL local en el puerto 5432 (sin Docker):
+# $env:DB_URL="jdbc:postgresql://localhost:5432/evaluaciones"
 $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"
 .\mvnw spring-boot:run "-Dspring-boot.run.jvmArguments=-Duser.timezone=America/Argentina/Buenos_Aires"
 ```
 
 La API queda en `http://localhost:8080`.
 
-- Las credenciales de la base se leen de las variables de entorno `DB_USERNAME` y `DB_PASSWORD`.
-- El parámetro `user.timezone` es necesario en Windows con la hora de Argentina: Java toma la zona `America/Buenos_Aires`, que PostgreSQL 17 rechaza al conectarse, y el backend no arranca.
+- Las credenciales de la base se leen de `DB_USERNAME`, `DB_PASSWORD` y `DB_URL` (por defecto apuntan a `localhost:6432/evaluaciones`, usuario `postgres` y contraseña `postgres`).
+- El parámetro `user.timezone` es necesario en Windows con la hora de Argentina: Java toma la zona `America/Buenos_Aires`, que PostgreSQL rechaza al conectarse, y el backend no arranca.
 
 ## 3. Frontend
 
@@ -73,8 +93,10 @@ npm run dev
 
 | Página | Caso de uso |
 |---|---|
+| `http://localhost:3000` | Inicio / Menú principal |
+| `http://localhost:3000/competencias` | CU013 Dar de alta competencia |
 | `http://localhost:3000/evaluaciones` | CU025 Evaluar candidatos |
-| `http://localhost:3000/preguntas` | CU020 Gestionar preguntas |
+| `http://localhost:3000/preguntas` | CU020 Gestionar preguntas / CU023 Dar de baja pregunta |
 
 ## 4. Tests
 
@@ -88,6 +110,21 @@ $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"
 Los tests unitarios de la capa de servicio usan JUnit y Mockito. El test de arranque de la aplicación (`ApiApplicationTests`) necesita la base levantada.
 
 ## 5. Endpoints por caso de uso
+
+### CU013 Dar de alta competencia
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/competencias/select` | Lista competencias activas ordenadas alfabéticamente por nombre |
+| GET | `/api/competencias/detalle?codigo=&nombre=` | Lista competencias activas con código, nombre, descripción y tipo |
+| POST | `/api/competencias` | Da de alta una competencia (normaliza literales a mayúsculas y valida unicidad). Body: `{"codigo":"COMP09","nombre":"ARQUITECTURA","descripcion":"PATRONES","tipo":"TECNICA"}`. Devuelve 201. |
+
+Ejemplo en PowerShell (funciona en Windows PowerShell 5.1 y PowerShell 7):
+
+```powershell
+$body = @{ codigo = "COMP10"; nombre = "SEGURIDAD INFORMATICA"; descripcion = "BUENAS PRACTICAS OWASP"; tipo = "TECNICA" } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:8080/api/competencias" -Method Post -ContentType "application/json; charset=utf-8" -Body $body
+```
 
 ### CU020 Gestionar preguntas
 
