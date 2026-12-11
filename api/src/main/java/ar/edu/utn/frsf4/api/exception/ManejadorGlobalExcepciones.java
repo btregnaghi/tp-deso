@@ -1,9 +1,11 @@
 package ar.edu.utn.frsf4.api.exception;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -32,5 +34,23 @@ public class ManejadorGlobalExcepciones {
 
         return ResponseEntity.status(409)
                 .body(Map.of("mensaje", e.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> manejarErroresValidacion(
+            MethodArgumentNotValidException e) {
+
+        List<String> errores = e.getBindingResult()
+                .getAllErrors()
+                .stream()
+                .map(error -> error.getDefaultMessage())
+                .distinct()
+                .toList();
+
+        return ResponseEntity.badRequest()
+                .body(Map.of(
+                        "mensaje", "Los datos ingresados no son validos.",
+                        "errores", errores
+                ));
     }
 }
