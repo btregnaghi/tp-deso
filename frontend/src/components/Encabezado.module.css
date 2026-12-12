@@ -1,0 +1,168 @@
+
+/* ==========================================
+   ENCABEZADO GENERAL
+   ========================================== */
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 25px 8%;
+
+    background-color: #ffffff;
+    color: #222222;
+    color-scheme: light;
+
+    border-bottom: 1px solid #eeeeee;
+
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* ==========================================
+   IDENTIDAD DEL SISTEMA
+   ========================================== */
+
+.logo {
+    color: #174675;
+
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.logo span {
+    display: block;
+
+    font-size: 12px;
+    font-weight: normal;
+}
+
+
+/* ==========================================
+   NAVEGACIÓN PRINCIPAL
+   ========================================== */
+
+.navegacion {
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+}
+
+.navegacion a {
+    color: #222222;
+
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.navegacion a:hover {
+    text-decoration: underline;
+}
+
+.navegacion a:focus-visible {
+    outline: 2px solid #174675;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   IDENTIFICACIÓN DEL ROL
+   ========================================== */
+
+.rol {
+    padding: 6px 15px;
+
+    background-color: #44444e;
+    color: #ffffff;
+
+    border-radius: 2px;
+
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   CERRAR SESIÓN
+   ========================================== */
+
+.cerrarSesion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 7px 10px;
+
+    background-color: transparent;
+    color: #174675;
+
+    border: 1px solid transparent;
+    border-radius: 3px;
+
+    font-size: 14px;
+    font-family: inherit;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.cerrarSesion svg {
+    flex-shrink: 0;
+}
+
+.cerrarSesion:hover {
+    background-color: #e1eaf5;
+
+    border-color: #d0ddea;
+}
+
+.cerrarSesion:active {
+    background-color: #d0ddea;
+}
+
+.cerrarSesion:focus-visible {
+    outline: 2px solid #174675;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   DISEÑO RESPONSIVO
+   ========================================== */
+
+@media (max-width: 700px) {
+
+    .encabezado {
+        flex-wrap: wrap;
+
+        gap: 20px;
+    }
+
+    .navegacion {
+        flex-wrap: wrap;
+
+        gap: 15px;
+    }
+
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cerrarSesion {
+        transition: none;
+    }
+
+}

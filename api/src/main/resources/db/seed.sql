@@ -17,13 +17,16 @@
 --   * Orden de merito (CU028): evaluaciones de DEV01 y ANA01 con cuestionarios COMPLETADO,
 --     uno INCOMPLETO y uno SIN_CONTESTAR.
 --   * Login de candidato (CU001) y completar cuestionario (CU026): ver las claves en la seccion de cuestionarios.
+--   * Gestion de opciones de respuesta (CU024 y CU029).
+--   * Alta y modificacion de preguntas (CU021 y CU022).
 
 BEGIN;
 
 SET TIME ZONE 'America/Argentina/Buenos_Aires';
 
 TRUNCATE registro_auditoria, cuestionario, evaluacion, candidato, caracteristica_puesto,
-         puesto, opcion, pregunta, factor, competencia, empresa
+         puesto, opcion, pregunta, alternativa_respuesta, opcion_respuesta,
+         factor, competencia, empresa
 RESTART IDENTITY CASCADE;
 
 -- =====================================================================
@@ -264,6 +267,86 @@ INSERT INTO opcion (pregunta_id, orden_visualizacion, texto, ponderacion) VALUES
     (32, 2, 'Falso', 0);
 
 -- =====================================================================
+-- Opciones de respuesta reutilizables (CU024 y CU029)
+-- Los conjuntos no almacenan ponderaciones.
+-- =====================================================================
+INSERT INTO opcion_respuesta (id, nombre, descripcion) VALUES
+    (1, 'VERDADERO O FALSO', 'Conjunto de respuestas verdadero o falso'),
+    (2, 'FRECUENCIA', 'Escala de frecuencia de cuatro alternativas'),
+    (3, 'VALORACIÓN', 'Escala de valoración de cinco alternativas');
+
+-- =====================================================================
+-- Alternativas de los conjuntos reutilizables
+-- =====================================================================
+INSERT INTO alternativa_respuesta (orden_visualizacion, descripcion, opcion_respuesta_id) VALUES
+    -- Verdadero o falso
+    (1, 'Verdadero', 1),
+    (2, 'Falso', 1),
+
+    -- Frecuencia
+    (1, 'Nunca', 2),
+    (2, 'Pocas veces', 2),
+    (3, 'Casi siempre', 2),
+    (4, 'Siempre', 2),
+
+    -- Valoracion
+    (1, 'Malo', 3),
+    (2, 'Regular', 3),
+    (3, 'Bueno', 3),
+    (4, 'Muy bueno', 3),
+    (5, 'Excelente', 3);
+
+-- =====================================================================
+-- Asociacion de preguntas existentes a los conjuntos reutilizables
+-- No se modifican las opciones ponderadas originales.
+-- =====================================================================
+UPDATE pregunta
+SET opcion_respuesta_id = 1
+WHERE id IN (2, 6, 8, 12, 24, 30, 32, 33);
+
+UPDATE pregunta
+SET opcion_respuesta_id = 2
+WHERE id IN (16, 17, 20, 25, 27, 28);
+
+UPDATE pregunta
+SET opcion_respuesta_id = 3
+WHERE id IN (21, 23);
+
+-- =====================================================================
+-- Conjuntos especificos para las preguntas restantes
+-- Se crea un conjunto por cada pregunta que todavia no tiene uno.
+-- Se utiliza el id de la pregunta + 100 como identificador del conjunto.
+-- =====================================================================
+INSERT INTO opcion_respuesta (id, nombre, descripcion)
+SELECT
+    p.id + 100,
+    UPPER('OPCIONES DE ' || p.nombre),
+    'Conjunto de alternativas de la pregunta: ' || p.nombre
+FROM pregunta p
+WHERE p.opcion_respuesta_id IS NULL;
+
+-- Se copian el orden y el texto de las opciones originales.
+-- Las ponderaciones permanecen exclusivamente en la tabla opcion.
+INSERT INTO alternativa_respuesta (
+    orden_visualizacion,
+    descripcion,
+    opcion_respuesta_id
+)
+SELECT
+    o.orden_visualizacion,
+    o.texto,
+    p.id + 100
+FROM opcion o
+JOIN pregunta p ON p.id = o.pregunta_id
+WHERE p.opcion_respuesta_id IS NULL
+ORDER BY p.id, o.orden_visualizacion;
+
+-- Se vinculan las preguntas restantes con sus respectivos conjuntos.
+UPDATE pregunta
+SET opcion_respuesta_id = id + 100
+WHERE opcion_respuesta_id IS NULL;
+
+-- =====================================================================
 -- Auditoria de las preguntas dadas de baja (CU023)
 -- =====================================================================
 INSERT INTO registro_auditoria (id, fecha_eliminacion, hora_eliminacion, usuario_responsable, pregunta_id) VALUES
@@ -322,7 +405,7 @@ INSERT INTO candidato (id, nro_candidato, apellido, nombre, tipo_doc, nro_doc, f
     (11, 1011, 'Romero',    'Julieta',    'LC',  13456789, '1968-08-27', 'M', 'Argentina', 'julieta.romero@mail.com',   'PRIMARIO_COMPLETO',        FALSE),
     (12, 1012, 'Acosta',    'Bruno',      'DNI', 42999000, '2000-02-11', 'H', 'Argentina', 'bruno.acosta@mail.com',     'SECUNDARIO_COMPLETO',      FALSE),
     (13, 1013, 'Benítez',   'Sofía',      'DNI', 40123123, '1997-10-06', 'M', 'Argentina', 'sofia.benitez@mail.com',    'UNIVERSITARIO_INCOMPLETO', FALSE),
-    (14, 1014, 'Castro',    'Nicolás',    'DNI', 38456456, '1995-03-29', 'H', 'Paraguaya', 'nicolas.castro@mail.com',   'UNIVERSITARIO_COMPLETO',   FALSE),
+    (14, 1014, 'Castro',    'Nicolás',    'DNI', 38456456, '1995-03-29', 'H', 'Paraguaya',  'nicolas.castro@mail.com',   'UNIVERSITARIO_COMPLETO',   FALSE),
     (15, 1015, 'Herrera',   'Paula',      'DNI', 36789789, '1992-07-15', 'M', 'Argentina', 'paula.herrera@mail.com',    'UNIVERSITARIO_COMPLETO',   TRUE),
     (16, 1016, 'Sosa',      'Diego',      'DNI', 41010101, '1999-01-08', 'H', 'Argentina', 'diego.sosa@mail.com',       'SECUNDARIO_COMPLETO',      FALSE);
 
@@ -368,6 +451,7 @@ SELECT setval(pg_get_serial_sequence('empresa', 'id'),               (SELECT MAX
 SELECT setval(pg_get_serial_sequence('competencia', 'id'),           (SELECT MAX(id) FROM competencia));
 SELECT setval(pg_get_serial_sequence('factor', 'id'),                (SELECT MAX(id) FROM factor));
 SELECT setval(pg_get_serial_sequence('pregunta', 'id'),              (SELECT MAX(id) FROM pregunta));
+SELECT setval(pg_get_serial_sequence('opcion_respuesta', 'id'),      (SELECT MAX(id) FROM opcion_respuesta));
 SELECT setval(pg_get_serial_sequence('registro_auditoria', 'id'),    (SELECT MAX(id) FROM registro_auditoria));
 SELECT setval(pg_get_serial_sequence('puesto', 'id'),                (SELECT MAX(id) FROM puesto));
 SELECT setval(pg_get_serial_sequence('caracteristica_puesto', 'id'), (SELECT MAX(id) FROM caracteristica_puesto));

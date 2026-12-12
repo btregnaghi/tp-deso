@@ -1,6 +1,7 @@
 package ar.edu.utn.frsf4.api.dto;
 
 import ar.edu.utn.frsf4.api.model.enums.TipoPregunta;
+
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
@@ -29,6 +30,9 @@ public class PreguntaDTO {
 
     private Long factorId;
     private String factorNombre;
+
+    private Long opcionRespuestaId;
+    private String opcionRespuestaNombre;
 
     private List<OpcionDTO> opciones;
 
