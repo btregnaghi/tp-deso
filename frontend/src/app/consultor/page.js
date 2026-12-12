@@ -147,7 +147,7 @@ const gruposModulos = [
                 titulo: "Dar de alta competencia",
                 descripcion: "Registre nuevas competencias laborales.",
                 icono: "competencias",
-                ruta: null
+                ruta: "/competencias"
             },
 
             {

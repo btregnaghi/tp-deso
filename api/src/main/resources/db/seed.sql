@@ -22,6 +22,7 @@
 
 BEGIN;
 
+SET client_encoding = 'UTF8';
 SET TIME ZONE 'America/Argentina/Buenos_Aires';
 
 TRUNCATE registro_auditoria, cuestionario, evaluacion, candidato, caracteristica_puesto,
