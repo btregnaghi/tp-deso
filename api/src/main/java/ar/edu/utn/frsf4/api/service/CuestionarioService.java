@@ -1,6 +1,7 @@
 package ar.edu.utn.frsf4.api.service;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -217,7 +218,9 @@ public class CuestionarioService {
             itemPregunta.getOrdenVisualizacion(),
             itemPregunta.getPregunta().getTexto(),
             itemPregunta.getPregunta().getTipo() == TipoPregunta.OPCION_MULTIPLE,
-            itemPregunta.getItemsOpcion().stream().map(this::convertirADTO).toList()
+            itemPregunta.getItemsOpcion().stream()
+                    .sorted(Comparator.comparing(itemOpcion -> itemOpcion.getOpcion().getOrdenVisualizacion()))
+                    .map(this::convertirADTO).toList()
         );
     }
 
