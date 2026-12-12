@@ -98,6 +98,7 @@ npm run dev
 | `http://localhost:3000/login/candidato` | Acceso del candidato |
 | `http://localhost:3000/consultor` | Panel principal del consultor |
 | `http://localhost:3000/competencias` | CU013 Dar de alta competencia |
+| `http://localhost:3000/factores` | CU017 Dar de alta factor |
 | `http://localhost:3000/evaluaciones` | CU025 Evaluar candidatos |
 | `http://localhost:3000/preguntas` | CU020 Gestionar preguntas / CU023 Dar de baja pregunta |
 | `http://localhost:3000/opciones-respuesta` | CU024 Gestionar opciones de respuestas / CU029 Alta |
@@ -128,6 +129,21 @@ Ejemplo en PowerShell (funciona en Windows PowerShell 5.1 y PowerShell 7):
 ```powershell
 $body = @{ codigo = "COMP10"; nombre = "SEGURIDAD INFORMATICA"; descripcion = "BUENAS PRACTICAS OWASP"; tipo = "TECNICA" } | ConvertTo-Json
 Invoke-RestMethod -Uri "http://localhost:8080/api/competencias" -Method Post -ContentType "application/json; charset=utf-8" -Body $body
+```
+
+### CU017 Dar de alta factor
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/factores/select?idCompetencia=` | Lista factores activos ordenados alfabéticamente (opcionalmente filtrados por competencia) |
+| GET | `/api/factores/detalle?idCompetencia=` | Lista factores activos con código, nombre, descripción, orden y competencia |
+| POST | `/api/factores` | Da de alta un factor (normaliza literales a mayúsculas y valida unicidad de código, nombre y número de orden en la competencia). Body: `{"codigo":"COMP01-F03","nombre":"STREAMS","descripcion":"API STREAM","competenciaId":1,"nroOrden":3}`. Devuelve 201. |
+
+Ejemplo en PowerShell:
+
+```powershell
+$body = @{ codigo = "COMP01-F03"; nombre = "STREAMS Y LAMBDAS"; descripcion = "API STREAM DE JAVA"; competenciaId = 1; nroOrden = 3 } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://localhost:8080/api/factores" -Method Post -ContentType "application/json; charset=utf-8" -Body $body
 ```
 
 ### CU020 Gestionar preguntas

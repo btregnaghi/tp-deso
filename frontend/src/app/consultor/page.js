@@ -155,7 +155,7 @@ const gruposModulos = [
                 titulo: "Dar de alta factor",
                 descripcion: "Defina nuevos factores de evaluación.",
                 icono: "factores",
-                ruta: null
+                ruta: "/factores"
             }
 
         ]
