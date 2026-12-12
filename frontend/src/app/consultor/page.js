@@ -205,7 +205,7 @@ const gruposModulos = [
                 titulo: "Emitir orden de mérito",
                 descripcion: "Obtenga el orden de mérito de los candidatos evaluados.",
                 icono: "merito",
-                ruta: null
+                ruta: "/orden-merito"
             }
 
         ]

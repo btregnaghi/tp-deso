@@ -27,4 +27,41 @@ public interface CuestionarioRepository
             @Param("estados") List<EstadoCuestionario> estados
     );
 
+    @Query("""
+        SELECT DISTINCT c
+        FROM Cuestionario c
+        JOIN FETCH c.candidato
+        JOIN FETCH c.evaluacion
+        LEFT JOIN FETCH c.puntajesCompetencia pc
+        LEFT JOIN FETCH pc.competencia
+        WHERE c.evaluacion.puesto.id = :idPuesto
+        """)
+    List<Cuestionario> buscarPorPuestoConDetalle(
+            @Param("idPuesto") Long idPuesto
+    );
+
+    @Query("""
+        SELECT DISTINCT c
+        FROM Cuestionario c
+        JOIN FETCH c.candidato
+        JOIN FETCH c.evaluacion
+        LEFT JOIN FETCH c.puntajesCompetencia pc
+        LEFT JOIN FETCH pc.competencia
+        WHERE c.evaluacion.id = :idEvaluacion
+        """)
+    List<Cuestionario> buscarPorEvaluacionConDetalle(
+            @Param("idEvaluacion") Long idEvaluacion
+    );
+
+    @Query("""
+        SELECT c
+        FROM Cuestionario c
+        JOIN FETCH c.evaluacion e
+        JOIN FETCH e.puesto
+        WHERE e.puesto.id IN :idsPuestos
+        """)
+    List<Cuestionario> buscarPorPuestos(
+            @Param("idsPuestos") List<Long> idsPuestos
+    );
+
 }

@@ -1,0 +1,304 @@
+.pagina {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f5f7fa;
+    color: #222222;
+    color-scheme: light;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.contenido {
+    width: 92%;
+    max-width: 1180px;
+    margin: 28px auto 50px;
+    flex: 1;
+}
+
+.barraAcciones {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.botonPrincipal {
+    min-height: 38px;
+    padding: 8px 20px;
+    background-color: #174675;
+    color: #ffffff;
+    border: 1px solid #174675;
+    border-radius: 3px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.botonPrincipal:hover {
+    background-color: #12375c;
+}
+
+.botonSecundario {
+    min-height: 38px;
+    padding: 8px 18px;
+    background-color: #ffffff;
+    color: #222222;
+    border: 1px solid #aaaaaa;
+    border-radius: 3px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.botonSecundario:hover {
+    background-color: #eeeeee;
+}
+
+.hojaReporte {
+    background-color: #ffffff;
+    border: 1px solid #d5dbe3;
+    border-radius: 4px;
+    padding: 34px 38px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.cabeceraReporte {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid #174675;
+    margin-bottom: 22px;
+}
+
+.marcaSistema {
+    font-size: 13px;
+    font-weight: 700;
+    color: #174675;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+}
+
+.cabeceraReporte h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #174675;
+    margin: 0;
+}
+
+.fechaEmision {
+    text-align: right;
+    font-size: 13px;
+    color: #444444;
+    line-height: 1.5;
+}
+
+.metadatos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 20px;
+    padding: 16px 18px;
+    background-color: #f8fafc;
+    border: 1px solid #e1e7ef;
+    border-radius: 4px;
+    margin-bottom: 24px;
+}
+
+.datoMeta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.etiquetaMeta {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #5a6a7e;
+}
+
+.valorMeta {
+    font-size: 14px;
+    font-weight: 600;
+    color: #222222;
+}
+
+.resumenTotales {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.tarjetaResumen {
+    padding: 10px 16px;
+    border-radius: 4px;
+    border: 1px solid #d5dbe3;
+    background-color: #ffffff;
+    font-size: 13px;
+    color: #333333;
+}
+
+.tarjetaResumen strong {
+    font-size: 16px;
+    margin-left: 6px;
+    color: #174675;
+}
+
+.seccionTabla {
+    margin-top: 26px;
+}
+
+.seccionTabla h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #174675;
+    margin: 0 0 12px;
+}
+
+.tablaContenedor {
+    overflow-x: auto;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.tabla th,
+.tabla td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #dddddd;
+    text-align: left;
+}
+
+.tabla th {
+    background-color: #edf2f7;
+    color: #174675;
+    font-weight: 700;
+}
+
+.tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.columnaCentro {
+    text-align: center !important;
+}
+
+.posicionBadge {
+    display: inline-block;
+    min-width: 28px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background-color: #174675;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 12px;
+    text-align: center;
+}
+
+.puntajeDestacado {
+    font-weight: 700;
+    color: #174675;
+}
+
+.estadoBadge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #f1f3f5;
+    color: #495057;
+}
+
+.estadoIncompleto {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.estadoNoAlcanzo {
+    background-color: #fdecea;
+    color: #a71d2a;
+}
+
+.mensajeVacio {
+    padding: 16px 18px;
+    background-color: #f8f9fa;
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+    color: #555555;
+    font-size: 14px;
+}
+
+.estadoCarga,
+.estadoError {
+    background-color: #ffffff;
+    border: 1px solid #d5dbe3;
+    border-radius: 4px;
+    padding: 32px;
+    text-align: center;
+}
+
+.estadoError p {
+    margin: 0 0 18px;
+    color: #a71d2a;
+    font-size: 15px;
+}
+
+@media (max-width: 820px) {
+    .metadatos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hojaReporte {
+        padding: 22px 18px;
+    }
+
+    .cabeceraReporte {
+        flex-direction: column;
+    }
+
+    .fechaEmision {
+        text-align: left;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 14mm;
+    }
+
+    .pagina {
+        background-color: #ffffff;
+    }
+
+    .soloPantalla {
+        display: none !important;
+    }
+
+    .contenido {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    .hojaReporte {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .seccionTabla {
+        break-inside: avoid;
+    }
+}
