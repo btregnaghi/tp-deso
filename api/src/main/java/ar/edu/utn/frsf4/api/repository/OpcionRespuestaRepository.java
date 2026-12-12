@@ -10,4 +10,8 @@ public interface OpcionRespuestaRepository
 
     List<OpcionRespuesta> findAllByOrderByNombreAsc();
 
+    List<OpcionRespuesta> findByNombreContainingIgnoreCaseOrderByNombreAsc(String nombre);
+
+    boolean existsByNombreIgnoreCase(String nombre);
+
 }

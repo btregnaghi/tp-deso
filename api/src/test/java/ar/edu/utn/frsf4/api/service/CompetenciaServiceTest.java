@@ -98,6 +98,21 @@ class CompetenciaServiceTest {
     }
 
     @Test
+    void debeListarCompetenciasFiltrandoPorCodigo() {
+        Competencia comp = new Competencia("COMP01", "PROGRAMACION JAVA", "POO Y SPRING", TipoCompetencia.TECNICA);
+        comp.setId(1L);
+
+        when(competenciaRepository.buscarActivasPorCriterios("COMP01", null))
+                .thenReturn(List.of(comp));
+
+        List<CompetenciaResumenDTO> resultado = competenciaService.listarCompetencias(" COMP01 ", null);
+
+        assertEquals(1, resultado.size());
+        assertEquals("COMP01", resultado.get(0).getCodigo());
+        verify(competenciaRepository).buscarActivasPorCriterios("COMP01", null);
+    }
+
+    @Test
     void darDeAltaCompetencia_conDatosValidos_normalizaAMayusculasYGuarda() {
         AltaCompetenciaDTO dto = new AltaCompetenciaDTO(
                 "  comp09  ",
@@ -158,6 +173,20 @@ class CompetenciaServiceTest {
         assertTrue(excepcion.getMessage().contains("Descripción"));
         assertTrue(excepcion.getMessage().contains("Tipo"));
         assertFalse(excepcion.getMessage().contains("Nombre"));
+        verifyNoInteractions(competenciaRepository);
+    }
+
+    @Test
+    void darDeAltaCompetencia_siNombreEstaVacio_debeDetallarNombre() {
+        AltaCompetenciaDTO dto = new AltaCompetenciaDTO("COMP10", "   ", "DESCRIPCION", TipoCompetencia.ACTITUDINAL);
+
+        IllegalArgumentException excepcion = assertThrows(
+                IllegalArgumentException.class,
+                () -> competenciaService.darDeAltaCompetencia(dto)
+        );
+
+        assertTrue(excepcion.getMessage().contains("Nombre"));
+        assertFalse(excepcion.getMessage().contains("Código"));
         verifyNoInteractions(competenciaRepository);
     }
 

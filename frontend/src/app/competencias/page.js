@@ -249,10 +249,18 @@ export default function AltaCompetenciaPage() {
                     .json()
                     .catch(() => ({}));
 
-                if (cuerpoError.errores) {
+                const erroresCampo =
+                    cuerpoError.erroresPorCampo ||
+                    (!Array.isArray(cuerpoError.errores) &&
+                    cuerpoError.errores &&
+                    typeof cuerpoError.errores === "object"
+                        ? cuerpoError.errores
+                        : null);
+
+                if (erroresCampo || cuerpoError.mensaje) {
                     setErrores((anteriores) => ({
                         ...anteriores,
-                        ...cuerpoError.errores,
+                        ...(erroresCampo || {}),
                         general: cuerpoError.mensaje || ""
                     }));
                 }
@@ -302,14 +310,14 @@ export default function AltaCompetenciaPage() {
 
     function finalizarAlta() {
         setCompetenciaCreada(null);
-        router.push("/");
+        router.push("/consultor");
     }
 
     function cancelarAlta() {
         if (guardando) {
             return;
         }
-        router.push("/");
+        router.push("/consultor");
     }
 
     // ==========================================
@@ -327,10 +335,8 @@ export default function AltaCompetenciaPage() {
                 </div>
 
                 <nav className={styles.navegacion}>
-                    <Link href="/">Inicio</Link>
+                    <Link href="/consultor">Inicio</Link>
                     <Link href="/competencias">Competencias</Link>
-                    <Link href="/preguntas">Preguntas</Link>
-                    <Link href="/evaluaciones">Evaluaciones</Link>
                     <span className={styles.consultor}>Consultor</span>
                 </nav>
             </header>

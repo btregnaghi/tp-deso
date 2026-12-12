@@ -1,6 +1,7 @@
 package ar.edu.utn.frsf4.api.controller;
 
 import ar.edu.utn.frsf4.api.dto.AltaCompetenciaDTO;
+import ar.edu.utn.frsf4.api.dto.CompetenciaDTO;
 import ar.edu.utn.frsf4.api.dto.CompetenciaResumenDTO;
 import ar.edu.utn.frsf4.api.model.Competencia;
 import ar.edu.utn.frsf4.api.model.enums.TipoCompetencia;
@@ -79,9 +80,30 @@ class CompetenciaControllerTest {
                         .content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensaje").exists())
-                .andExpect(jsonPath("$.errores.codigo").exists())
-                .andExpect(jsonPath("$.errores.descripcion").exists())
-                .andExpect(jsonPath("$.errores.tipo").exists());
+                .andExpect(jsonPath("$.errores").isArray())
+                .andExpect(jsonPath("$.erroresPorCampo.codigo").exists())
+                .andExpect(jsonPath("$.erroresPorCampo.descripcion").exists())
+                .andExpect(jsonPath("$.erroresPorCampo.tipo").exists());
+
+        verifyNoInteractions(competenciaService);
+    }
+
+    @Test
+    void darDeAltaCompetencia_conTipoInvalido_retorna400() throws Exception {
+        String json = """
+                {
+                  "codigo": "COMP10",
+                  "nombre": "SEGURIDAD",
+                  "descripcion": "DESCRIPCION",
+                  "tipo": "INVALIDO"
+                }
+                """;
+
+        mockMvc.perform(post("/api/competencias")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").exists());
 
         verifyNoInteractions(competenciaService);
     }
@@ -119,5 +141,16 @@ class CompetenciaControllerTest {
                 .andExpect(jsonPath("$[0].codigo").value("COMP01"))
                 .andExpect(jsonPath("$[0].nombre").value("PROGRAMACION JAVA"))
                 .andExpect(jsonPath("$[0].tipo").value("TECNICA"));
+    }
+
+    @Test
+    void obtenerParaSelect_retorna200Ordenado() throws Exception {
+        when(competenciaService.obtenerCompetenciasParaSelect())
+                .thenReturn(List.of(new CompetenciaDTO(1L, "BASES DE DATOS")));
+
+        mockMvc.perform(get("/api/competencias/select"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].nombre").value("BASES DE DATOS"));
     }
 }

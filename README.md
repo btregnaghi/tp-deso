@@ -58,7 +58,7 @@ $env:PGPASSWORD="tu_contraseña_de_postgres"
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h 127.0.0.1 -U postgres -d evaluaciones -p 5432 -v ON_ERROR_STOP=1 -f api/src/main/resources/db/seed.sql
 ```
 
-3. Antes de levantar el backend, configurá la variable de entorno `DB_URL`:
+Luego, antes de levantar el backend, configurá la variable de entorno `DB_URL`:
 
 ```powershell
 $env:DB_URL="jdbc:postgresql://localhost:5432/evaluaciones"
@@ -93,10 +93,14 @@ npm run dev
 
 | Página | Caso de uso |
 |---|---|
-| `http://localhost:3000` | Inicio / Menú principal |
+| `http://localhost:3000` | Inicio / Selección de perfil |
+| `http://localhost:3000/login/consultor` | Acceso al panel del consultor |
+| `http://localhost:3000/login/candidato` | Acceso del candidato |
+| `http://localhost:3000/consultor` | Panel principal del consultor |
 | `http://localhost:3000/competencias` | CU013 Dar de alta competencia |
 | `http://localhost:3000/evaluaciones` | CU025 Evaluar candidatos |
 | `http://localhost:3000/preguntas` | CU020 Gestionar preguntas / CU023 Dar de baja pregunta |
+| `http://localhost:3000/opciones-respuesta` | CU024 Gestionar opciones de respuestas / CU029 Alta |
 
 ## 4. Tests
 
