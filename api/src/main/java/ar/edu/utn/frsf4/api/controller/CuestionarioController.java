@@ -1,5 +1,8 @@
 package ar.edu.utn.frsf4.api.controller;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,4 +61,14 @@ public class CuestionarioController {
                     
                     return  ResponseEntity.ok(bloque);
                 }
+
+    @PostMapping("/{idCuestionario}/bloques/{numeroBloque}/responder")
+    public ResponseEntity<Void> 
+            guardarBloque(@PathVariable Long idCuestionario, 
+                        @PathVariable Integer numeroBloque, 
+                        @RequestBody Map<Long, List<Long>> respuestas){
+                            cuestionarioService.guardarRespuestasBloque(idCuestionario, numeroBloque, respuestas);
+                            
+                            return ResponseEntity.ok().build();
+                        }
 }

@@ -2,6 +2,7 @@ package ar.edu.utn.frsf4.api.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -184,7 +185,7 @@ public class CuestionarioService {
     @Transactional(noRollbackFor = IllegalStateException.class)
     public CuestionarioDTO.Bloque obtenerBloque(Long idCuestionario, Integer numeroBloque){
         Cuestionario cuestionario = cuestionarioRepository.findById(idCuestionario)
-                                .orElseThrow(() -> new NoSuchElementException("No existe un cuestionario con ese ID"));
+                             .orElseThrow(() -> new NoSuchElementException("No existe un cuestionario con ese ID"));
 
         LocalDateTime ahora = LocalDateTime.now();
         //Pedir un bloque no cuenta como acceso, por eso esta en false
@@ -195,10 +196,7 @@ public class CuestionarioService {
             throw new IllegalStateException("Primero hay que iniciar el cuestionario.");
         }
 
-        Bloque bloque = cuestionario.getBloques().stream()
-                        .filter(b -> b.getNroBloque().equals(numeroBloque))
-                        .findFirst()
-                        .orElseThrow(() -> new NoSuchElementException("No existe el bloque " + numeroBloque + " en el cuestionario"));
+        Bloque bloque = buscarBloque(cuestionario, numeroBloque);
 
         return new CuestionarioDTO.Bloque(
             bloque.getId(), 
@@ -221,5 +219,40 @@ public class CuestionarioService {
             itemPregunta.getPregunta().getTipo() == TipoPregunta.OPCION_MULTIPLE,
             itemPregunta.getItemsOpcion().stream().map(this::convertirADTO).toList()
         );
+    }
+
+    private Bloque buscarBloque(Cuestionario cuestionario, Integer numeroBloque){
+        return cuestionario.getBloques().stream()
+                    .filter(b -> b.getNroBloque().equals(numeroBloque))
+                    .findFirst()
+                    .orElseThrow(() -> new NoSuchElementException("No existe el bloque " + numeroBloque + " en el cuestionario"));
+    }
+
+    @Transactional(noRollbackFor = IllegalStateException.class) 
+    //en el map, el long es el id del ItemPreguna, y la lista son los ids de los ItemOpcion
+    public void guardarRespuestasBloque(Long idCuestionario, Integer numeroBloque, Map<Long, List<Long>> respuestas){
+        Cuestionario cuestionario = cuestionarioRepository.findById(idCuestionario)
+                        .orElseThrow(() -> new NoSuchElementException("No existe un cuestionario con ese ID"));
+
+        LocalDateTime ahora = LocalDateTime.now(); //Lo mismo que en obtenerBloque
+        validarDisponibilidadYCerrarSiVencio(cuestionario, ahora, false);
+
+        if (cuestionario.getEstado() == EstadoCuestionario.ACTIVO) {//Igual que en obtenerBloque
+            throw new IllegalStateException("Primero hay que iniciar el cuestionario.");
+        }
+
+        Bloque bloque = buscarBloque(cuestionario, numeroBloque);
+
+        for (ItemPregunta item : bloque.getItemsPregunta()) {
+            List<Long> elegidas = respuestas.get(item.getId());
+            item.responder(elegidas);
+        }
+
+        if(cuestionario.obtenerBloqueSinResponder().isEmpty()){
+            cuestionario.finalizar(EstadoCuestionario.COMPLETADO, ahora);
+            // TODO: publicar CuestionarioCompletadoEvent para calcular el puntaje
+        }
+
+        cuestionarioRepository.save(cuestionario);
     }
 }
