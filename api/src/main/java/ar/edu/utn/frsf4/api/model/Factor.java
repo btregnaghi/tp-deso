@@ -44,4 +44,23 @@ public class Factor {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "competencia_id", nullable = false)
     private Competencia competencia;
+
+    /**
+     * Crea un nuevo factor activo asociado a una competencia.
+     */
+    public Factor(String codigo, String nombre, String descripcion, Integer nroOrden, Competencia competencia) {
+        this.codigo = codigo;
+        this.nombre = nombre;
+        this.descripcion = descripcion;
+        this.nroOrden = nroOrden;
+        this.competencia = competencia;
+        this.fechaBaja = null;
+    }
+
+    /**
+     * Indica si el factor no posee baja lógica registrada.
+     */
+    public boolean estaActivo() {
+        return this.fechaBaja == null;
+    }
 }

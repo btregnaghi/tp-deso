@@ -147,7 +147,7 @@ const gruposModulos = [
                 titulo: "Dar de alta competencia",
                 descripcion: "Registre nuevas competencias laborales.",
                 icono: "competencias",
-                ruta: null
+                ruta: "/competencias"
             },
 
             {
@@ -155,7 +155,7 @@ const gruposModulos = [
                 titulo: "Dar de alta factor",
                 descripcion: "Defina nuevos factores de evaluación.",
                 icono: "factores",
-                ruta: null
+                ruta: "/factores"
             }
 
         ]
