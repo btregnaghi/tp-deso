@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -7,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Encabezado from "../../../components/Encabezado";
 import CampoFormulario from "../../../components/CampoFormulario";
 import VentanaModal from "../../../components/VentanaModal";
+import { guardarSesion } from "../../../lib/auth";
 
 import styles from "../login.module.css";
 
@@ -25,9 +25,8 @@ export default function LoginConsultor() {
         useState(false);
 
     const [errores, setErrores] = useState({});
-
-    const [modalAbierta, setModalAbierta] =
-        useState(false);
+    const [autenticando, setAutenticando] = useState(false);
+    const [modalError, setModalError] = useState("");
 
 
     // ==========================================
@@ -87,23 +86,78 @@ export default function LoginConsultor() {
 
 
     // ==========================================
-    // SOLICITUD DE AUTENTICACIÓN
+    // SOLICITUD DE AUTENTICACIÓN (CU001)
     // ==========================================
 
-    function manejarIngreso(evento) {
+    async function manejarIngreso(evento) {
 
         evento.preventDefault();
 
-        if (!validarFormulario()) {
+        if (autenticando || !validarFormulario()) {
 
             return;
 
         }
 
-        // CU001: pendiente de integración con el backend.
+        setAutenticando(true);
 
-        setModalAbierta(true);
+        try {
 
+            const respuesta = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    tipoAcceso: "CONSULTOR",
+                    usuario: usuario.trim().toUpperCase(),
+                    contrasena
+                })
+            });
+
+            if (!respuesta.ok) {
+
+                const error = await respuesta
+                    .json()
+                    .catch(() => ({}));
+
+                throw new Error(
+                    error.mensaje ||
+                    "El usuario o la contraseña no son válidos"
+                );
+
+            }
+
+            const sesion = await respuesta.json();
+            guardarSesion(sesion);
+            router.push("/consultor");
+
+        } catch (error) {
+
+            setModalError(
+                error.message ||
+                "El usuario o la contraseña no son válidos"
+            );
+
+        } finally {
+
+            setAutenticando(false);
+
+        }
+
+    }
+
+    function cerrarModalYBlanquear() {
+        setModalError("");
+        setUsuario("");
+        setContrasena("");
+        setErrores({});
+    }
+
+    function completarUsuarioPrueba() {
+        setUsuario("ADMIN");
+        setContrasena("Admin2026");
+        setErrores({});
     }
 
 
@@ -223,12 +277,16 @@ export default function LoginConsultor() {
                         <button
                             type="button"
                             onClick={() => router.push("/")}
+                            disabled={autenticando}
                         >
                             Cancelar
                         </button>
 
-                        <button type="submit">
-                            Aceptar
+                        <button
+                            type="submit"
+                            disabled={autenticando}
+                        >
+                            {autenticando ? "Ingresando..." : "Aceptar"}
                         </button>
 
                     </div>
@@ -241,7 +299,7 @@ export default function LoginConsultor() {
 
                 </form>
 
-                {/* ACCESO PROVISIONAL DE DESARROLLO */}
+                {/* AYUDA EN DESARROLLO */}
 
                 {process.env.NODE_ENV === "development" && (
 
@@ -250,15 +308,17 @@ export default function LoginConsultor() {
                         <h2>Modo de desarrollo</h2>
 
                         <p>
-                            Autenticación pendiente de implementación.
+                            Credenciales de prueba (LDAP): usuario{" "}
+                            <strong>ADMIN</strong> / contraseña{" "}
+                            <strong>Admin2026</strong>.
                         </p>
 
                         <button
                             type="button"
-                            onClick={() => router.push("/consultor")}
+                            onClick={completarUsuarioPrueba}
                         >
 
-                            Acceder al menú de prueba
+                            Completar credenciales de prueba
 
                         </button>
 
@@ -276,14 +336,14 @@ export default function LoginConsultor() {
 
             </footer>
 
-            {/* MENSAJE DE AUTENTICACIÓN PENDIENTE */}
+            {/* ERROR DE AUTENTICACIÓN (CU001 5.A) */}
 
             <VentanaModal
-                abierta={modalAbierta}
-                tipo="advertencia"
-                titulo="Autenticación pendiente"
-                mensaje="El caso de uso CU001 - Autenticar usuario aún no ha sido implementado."
-                onCerrar={() => setModalAbierta(false)}
+                abierta={modalError !== ""}
+                tipo="error"
+                titulo="Error de autenticación"
+                mensaje={modalError}
+                onCerrar={cerrarModalYBlanquear}
             />
 
         </div>

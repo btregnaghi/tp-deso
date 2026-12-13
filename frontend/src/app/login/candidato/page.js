@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -7,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Encabezado from "../../../components/Encabezado";
 import CampoFormulario from "../../../components/CampoFormulario";
 import VentanaModal from "../../../components/VentanaModal";
+import { guardarSesion } from "../../../lib/auth";
 
 import styles from "../login.module.css";
 
@@ -46,9 +46,8 @@ export default function LoginCandidato() {
         useState(false);
 
     const [errores, setErrores] = useState({});
-
-    const [modalAbierta, setModalAbierta] =
-        useState(false);
+    const [autenticando, setAutenticando] = useState(false);
+    const [modalError, setModalError] = useState("");
 
 
     // ==========================================
@@ -128,27 +127,74 @@ export default function LoginCandidato() {
 
 
     // ==========================================
-    // SOLICITUD DE AUTENTICACIÓN
+    // SOLICITUD DE AUTENTICACIÓN (CU001 3.A)
     // ==========================================
 
-    function manejarIngreso(evento) {
+    async function manejarIngreso(evento) {
 
         evento.preventDefault();
 
-        if (!validarFormulario()) {
+        if (autenticando || !validarFormulario()) {
 
             return;
 
         }
 
-        // CU001: pendiente de integración con el backend.
-        //
-        // Una vez autenticado el candidato,
-        // deberá acceder al cuestionario correspondiente
-        // mediante CU026.
+        setAutenticando(true);
 
-        setModalAbierta(true);
+        try {
 
+            const respuesta = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    tipoAcceso: "CANDIDATO",
+                    tipoDocumento,
+                    numeroDocumento: numeroDocumento.trim(),
+                    clave
+                })
+            });
+
+            if (!respuesta.ok) {
+
+                const error = await respuesta
+                    .json()
+                    .catch(() => ({}));
+
+                throw new Error(
+                    error.mensaje ||
+                    "Los datos ingresados no son válidos o no existe un cuestionario para el Candidato"
+                );
+
+            }
+
+            const sesion = await respuesta.json();
+            guardarSesion(sesion);
+            router.push("/cuestionario");
+
+        } catch (error) {
+
+            setModalError(
+                error.message ||
+                "Los datos ingresados no son válidos o no existe un cuestionario para el Candidato"
+            );
+
+        } finally {
+
+            setAutenticando(false);
+
+        }
+
+    }
+
+    function cerrarModalYBlanquear() {
+        setModalError("");
+        setTipoDocumento("");
+        setNumeroDocumento("");
+        setClave("");
+        setErrores({});
     }
 
 
@@ -276,12 +322,16 @@ export default function LoginCandidato() {
                         <button
                             type="button"
                             onClick={() => router.push("/")}
+                            disabled={autenticando}
                         >
                             Cancelar
                         </button>
 
-                        <button type="submit">
-                            Aceptar
+                        <button
+                            type="submit"
+                            disabled={autenticando}
+                        >
+                            {autenticando ? "Verificando..." : "Aceptar"}
                         </button>
 
                     </div>
@@ -306,14 +356,14 @@ export default function LoginCandidato() {
             </footer>
 
 
-            {/* MENSAJE DE AUTENTICACIÓN PENDIENTE */}
+            {/* ERROR DE AUTENTICACIÓN (CU001 3.A.2) */}
 
             <VentanaModal
-                abierta={modalAbierta}
-                tipo="advertencia"
-                titulo="Autenticación pendiente"
-                mensaje="El caso de uso CU001 - Autenticar usuario aún no ha sido implementado."
-                onCerrar={() => setModalAbierta(false)}
+                abierta={modalError !== ""}
+                tipo="error"
+                titulo="Error de autenticación"
+                mensaje={modalError}
+                onCerrar={cerrarModalYBlanquear}
             />
 
         </div>

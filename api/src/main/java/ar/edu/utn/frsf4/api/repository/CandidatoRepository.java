@@ -8,11 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CandidatoRepository
         extends JpaRepository<Candidato, Long> {
 
     List<Candidato> findByEliminadoFalse();
+
+    Optional<Candidato> findByNroCandidato(Integer nroCandidato);
 
     @Query("""
         SELECT c FROM Candidato c
