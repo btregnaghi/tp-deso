@@ -94,9 +94,10 @@ npm run dev
 | Página | Caso de uso |
 |---|---|
 | `http://localhost:3000` | Inicio / Selección de perfil |
-| `http://localhost:3000/login/consultor` | Acceso al panel del consultor |
-| `http://localhost:3000/login/candidato` | Acceso del candidato |
+| `http://localhost:3000/login/consultor` | CU001 Autenticar usuario (Consultor) |
+| `http://localhost:3000/login/candidato` | CU001 Autenticar usuario (Candidato) |
 | `http://localhost:3000/consultor` | Panel principal del consultor |
+| `http://localhost:3000/candidatos/importar` | CU006 Importar candidatos |
 | `http://localhost:3000/competencias` | CU013 Dar de alta competencia |
 | `http://localhost:3000/factores` | CU017 Dar de alta factor |
 | `http://localhost:3000/evaluaciones` | CU025 Evaluar candidatos |
@@ -115,6 +116,26 @@ $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"
 Los tests unitarios de la capa de servicio usan JUnit y Mockito. El test de arranque de la aplicación (`ApiApplicationTests`) necesita la base levantada.
 
 ## 5. Endpoints por caso de uso
+
+### CU001 Autenticar usuario
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/auth/login` | Autentica un consultor (`tipoAcceso: "CONSULTOR"`) o candidato (`tipoAcceso: "CANDIDATO"`) y devuelve token y datos de sesión. |
+| POST | `/api/auth/logout` | Invalida la sesión asociada al header `X-Auth-Token`. Devuelve 204. |
+| GET | `/api/auth/sesion` | Verifica y devuelve los datos de la sesión activa para el header `X-Auth-Token`. |
+
+### CU006 Importar candidatos
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/candidatos/importar` | Importa candidatos desde un archivo CSV (`multipart/form-data`, campo `archivo`) separado por `;` y devuelve creados, actualizados y eliminados. |
+
+Archivo de ejemplo: `api/src/main/resources/db/candidatos.csv`. Con el seed recién cargado crea 2 candidatos (1017 y 1018), actualiza el email de 1001 y da de baja a 1008. Desde la raíz del repositorio:
+
+```powershell
+curl.exe -F "archivo=@api/src/main/resources/db/candidatos.csv" http://localhost:8080/api/candidatos/importar
+```
 
 ### CU013 Dar de alta competencia
 
@@ -204,6 +225,14 @@ El `seed.sql` carga datos para probar los caminos principales y los de error de 
 - Eliminado, que no aparece en las búsquedas: Herrera.
 - Libres para evaluar: Benítez, Castro, Sosa, Romero y los que ya completaron su cuestionario.
 - Dos candidatos con apellido Gómez, para probar la búsqueda sin tildes (`gomez`).
+
+**Consultores (CU001 - LDAP simulado)**
+
+| Usuario | Contraseña |
+|---|---|
+| `ADMIN` | `Admin2026` |
+| `GARCIA` | `Garcia2026` |
+| `RUIZ` | `Ruiz2026` |
 
 **Cuestionarios para ingresar como candidato**
 

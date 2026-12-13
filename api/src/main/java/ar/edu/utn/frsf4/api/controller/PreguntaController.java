@@ -4,6 +4,7 @@ import ar.edu.utn.frsf4.api.dto.PreguntaAltaDTO;
 import ar.edu.utn.frsf4.api.dto.PreguntaDTO;
 import ar.edu.utn.frsf4.api.dto.PreguntaModificacionDTO;
 
+import ar.edu.utn.frsf4.api.service.AutenticacionService;
 import ar.edu.utn.frsf4.api.service.PreguntaService;
 
 import jakarta.validation.Valid;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,11 +30,14 @@ import java.util.List;
 public class PreguntaController {
 
     private final PreguntaService preguntaService;
+    private final AutenticacionService autenticacionService;
 
     public PreguntaController(
-            PreguntaService preguntaService) {
+            PreguntaService preguntaService,
+            AutenticacionService autenticacionService) {
 
         this.preguntaService = preguntaService;
+        this.autenticacionService = autenticacionService;
     }
 
     // =========================================================
@@ -100,11 +105,17 @@ public class PreguntaController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> darDeBajaPregunta(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Auth-Token", required = false) String token) {
+
+        String usuarioResponsable = autenticacionService.resolverUsuarioConsultor(
+                token,
+                "CONSULTOR_PRUEBA"
+        );
 
         preguntaService.darDeBajaPregunta(
                 id,
-                "CONSULTOR_PRUEBA"
+                usuarioResponsable
         );
 
         return ResponseEntity.noContent().build();

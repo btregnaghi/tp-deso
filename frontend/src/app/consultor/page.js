@@ -1,12 +1,13 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import Encabezado from "../../components/Encabezado";
 import TarjetaModulo from "../../components/TarjetaModulo";
 import VentanaModal from "../../components/VentanaModal";
+import { cerrarSesionBackend, obtenerSesion } from "../../lib/auth";
 
 import styles from "./consultor.module.css";
 
@@ -131,7 +132,7 @@ const gruposModulos = [
                 titulo: "Importar candidatos",
                 descripcion: "Incorpore nuevos candidatos al sistema.",
                 icono: "candidatos",
-                ruta: null
+                ruta: "/candidatos/importar"
             },
 
             {
@@ -226,6 +227,16 @@ export default function PanelConsultor() {
     const [moduloPendiente, setModuloPendiente] =
         useState(null);
 
+    const [etiquetaRol, setEtiquetaRol] =
+        useState("Consultor");
+
+    useEffect(() => {
+        const sesion = obtenerSesion();
+        if (sesion && sesion.tipoAcceso === "CONSULTOR" && sesion.usuario) {
+            setEtiquetaRol(`Consultor · ${sesion.usuario}`);
+        }
+    }, []);
+
 
     // ==========================================
     // NAVEGACIÓN ENTRE MÓDULOS
@@ -256,10 +267,9 @@ export default function PanelConsultor() {
     // CIERRE DE SESIÓN
     // ==========================================
 
-    function cerrarSesion() {
+    async function cerrarSesion() {
 
-        // CU001: pendiente de invalidar la sesión
-        // de autenticación en el backend.
+        await cerrarSesionBackend();
 
         router.replace("/");
 
@@ -275,7 +285,7 @@ export default function PanelConsultor() {
         <div className={styles.pagina}>
 
             <Encabezado
-                rol="Consultor"
+                rol={etiquetaRol}
                 mostrarInicio={false}
                 onCerrarSesion={cerrarSesion}
             />
