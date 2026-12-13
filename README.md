@@ -130,6 +130,13 @@ Los tests unitarios de la capa de servicio usan JUnit y Mockito. El test de arra
 | Método | Endpoint | Descripción |
 |---|---|---|
 | POST | `/api/candidatos/importar` | Importa candidatos desde un archivo CSV (`multipart/form-data`, campo `archivo`) separado por `;` y devuelve creados, actualizados y eliminados. |
+
+Archivo de ejemplo: `api/src/main/resources/db/candidatos.csv`. Con el seed recién cargado crea 2 candidatos (1017 y 1018), actualiza el email de 1001 y da de baja a 1008. Desde la raíz del repositorio:
+
+```powershell
+curl.exe -F "archivo=@api/src/main/resources/db/candidatos.csv" http://localhost:8080/api/candidatos/importar
+```
+
 ### CU013 Dar de alta competencia
 
 | Método | Endpoint | Descripción |
