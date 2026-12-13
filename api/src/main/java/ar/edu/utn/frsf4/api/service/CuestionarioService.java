@@ -7,12 +7,14 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.utn.frsf4.api.dto.CandidatoDTO;
 import ar.edu.utn.frsf4.api.dto.CuestionarioDTO;
 import ar.edu.utn.frsf4.api.dto.ValidarCandidatosResponseDTO;
+import ar.edu.utn.frsf4.api.event.CuestionarioCompletadoEvent;
 import ar.edu.utn.frsf4.api.model.Bloque;
 import ar.edu.utn.frsf4.api.model.Candidato;
 import ar.edu.utn.frsf4.api.model.Cuestionario;
@@ -28,6 +30,7 @@ public class CuestionarioService {
 
     private final CuestionarioRepository cuestionarioRepository;
     private final CandidatoRepository candidatoRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     //Parametro del sistema
     private final Integer maxAccesos;
@@ -35,10 +38,12 @@ public class CuestionarioService {
     public CuestionarioService(
             CuestionarioRepository cuestionarioRepository,
             CandidatoRepository candidatoRepository,
+            ApplicationEventPublisher applicationEventPublisher,
             @Value("${evaluacion.max-accesos}") Integer maxAccesos) {
 
         this.cuestionarioRepository = cuestionarioRepository;
         this.candidatoRepository = candidatoRepository;
+        this.eventPublisher = applicationEventPublisher;
         this.maxAccesos = maxAccesos;
     }
 
@@ -253,7 +258,7 @@ public class CuestionarioService {
 
         if(cuestionario.obtenerBloqueSinResponder().isEmpty()){
             cuestionario.finalizar(EstadoCuestionario.COMPLETADO, ahora);
-            // TODO: publicar CuestionarioCompletadoEvent para calcular el puntaje
+            eventPublisher.publishEvent(new CuestionarioCompletadoEvent(cuestionario.getId()));
         }
 
         cuestionarioRepository.save(cuestionario);
