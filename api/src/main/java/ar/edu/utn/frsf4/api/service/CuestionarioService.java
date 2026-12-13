@@ -258,4 +258,20 @@ public class CuestionarioService {
 
         cuestionarioRepository.save(cuestionario);
     }
+
+    @Transactional
+    public void finalizarPorTiempoAgotado(Long idCuestionario){
+        Cuestionario cuestionario = cuestionarioRepository.findById(idCuestionario)
+                     .orElseThrow(() -> new NoSuchElementException("No existe un cuestionario con ese ID"));
+
+        if (cuestionario.getEstado() == EstadoCuestionario.ACTIVO) {//Igual que en obtenerBloque
+            throw new IllegalStateException("Primero hay que iniciar el cuestionario.");
+        }
+
+        LocalDateTime ahora = LocalDateTime.now();
+        
+        cuestionario.finalizar(EstadoCuestionario.INCOMPLETO, ahora);
+
+        cuestionarioRepository.save(cuestionario);
+    }
 }

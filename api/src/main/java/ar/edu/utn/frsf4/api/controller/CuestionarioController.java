@@ -71,4 +71,12 @@ public class CuestionarioController {
                             
                             return ResponseEntity.ok().build();
                         }
+
+    @PostMapping("/{idCuestionario}/expirar")
+    public ResponseEntity<Void>
+            expirar(@PathVariable Long idCuestionario){
+                cuestionarioService.finalizarPorTiempoAgotado(idCuestionario);
+
+                return ResponseEntity.ok().build();
+            }
 }
