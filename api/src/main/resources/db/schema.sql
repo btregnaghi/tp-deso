@@ -2,6 +2,8 @@
 -- Uso: docker exec -i evaluaciones-db psql -U postgres -d evaluaciones < api/src/main/resources/db/schema.sql
 -- Se puede correr de nuevo: borra todo y lo vuelve a crear.
 
+SET client_encoding = 'UTF8';
+
 -- Extension que usan las busquedas sin acentos (PreguntaRepository, CandidatoRepository)
 CREATE EXTENSION IF NOT EXISTS unaccent;
 
