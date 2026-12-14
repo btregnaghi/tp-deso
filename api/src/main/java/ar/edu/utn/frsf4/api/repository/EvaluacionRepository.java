@@ -5,7 +5,10 @@ import org.springframework.stereotype.Repository;
 
 import ar.edu.utn.frsf4.api.model.Evaluacion;
 
-@Repository 
-public interface EvaluacionRepository extends JpaRepository<Evaluacion, Long>{
+import java.util.List;
 
+@Repository
+public interface EvaluacionRepository extends JpaRepository<Evaluacion, Long> {
+
+    List<Evaluacion> findByPuestoIdOrderByFechaCreacionDesc(Long idPuesto);
 }

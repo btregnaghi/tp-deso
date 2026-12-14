@@ -1,0 +1,1053 @@
+@startuml
+!pragma layout elk
+scale max 4000 width
+
+' ==========================================
+' CONFIGURACIONES VISUALES Y ESTILOS
+' ==========================================
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+skinparam DefaultFontName "Roboto"
+skinparam DefaultFontSize 13
+skinparam packageStyle rectangle
+
+' Estilos diferenciados por estereotipo
+skinparam class {
+    BackgroundColor White
+    ArrowColor #333333
+    BorderColor #555555
+}
+skinparam class<<Servicio>> {
+    BackgroundColor #E8F5E9
+    BorderColor #2E7D32
+    HeaderBackgroundColor #C8E6C9
+}
+skinparam interface<<DAO>> {
+    BackgroundColor #FFF3E0
+    BorderColor #E65100
+    HeaderBackgroundColor #FFE0B2
+}
+skinparam class<<DAO>> {
+    BackgroundColor #FFF8E1
+    BorderColor #E65100
+    HeaderBackgroundColor #FFE0B2
+}
+skinparam class<<DTO>> {
+    BackgroundColor #F3E5F5
+    BorderColor #6A1B9A
+    HeaderBackgroundColor #E1BEE7
+}
+skinparam class<<Controller>> {
+    BackgroundColor #E3F2FD
+    BorderColor #1565C0
+    HeaderBackgroundColor #BBDEFB
+}
+skinparam class<<View>> {
+    BackgroundColor #FAFAFA
+    BorderColor #616161
+    HeaderBackgroundColor #E0E0E0
+}
+skinparam class{
+    BackgroundColor #FFFFFF
+    BorderColor #424242
+    HeaderBackgroundColor #EEEEEE
+}
+
+' ==========================================
+' ENUMERACIONES
+' ==========================================
+package "Enumeraciones" {
+    enum EstadoCuestionario {
+        ACTIVE
+        IN_PROGRESS
+        COMPLETED
+        INCOMPLETE
+        NOT_ANSWERED
+    }
+    enum TipoDocumento {
+        DNI
+        LE
+        LC
+        PP
+    }
+    enum TipoPregunta {
+        SINGLE_CHOICE
+        MULTIPLE_CHOICE
+    }
+    enum TipoCompetencia {
+        TECNICA
+        CONDUCTUAL
+    }
+    enum Genero {
+        H
+        M
+    }
+    enum Rol {
+        CONSULTANT
+        CANDIDATE
+    }
+}
+
+' ==========================================
+' CAPA DE PRESENTACIÓN (Vistas y Controladores)
+' ==========================================
+package "Capa de Presentación" {
+
+    class GestionarPreguntasView <<View>> {
+        + abrirGestionPreguntas(): void
+        + seleccionarCompetencia(idCompetencia: Long): void
+        + buscar(idCompetencia: Long, idFactor: Long, nombrePregunta: String): void
+        + seleccionarPregunta(idPregunta: Long): void
+        + salir(): void
+    }
+
+    class AltaPreguntaView <<View>> {
+        + abrirAltaPregunta(): void
+        + seleccionarCompetencia(idCompetencia: Long): void
+        + seleccionarFactor(idFactor: Long): void
+        + generarConIA(contextoExtra: String): void
+        + ingresarDatosPregunta(nombre: String, texto: String, descripcion: String): void
+        + seleccionarTipo(tipo: TipoPregunta): void
+        + agregarOpcion(ordenVisualizacion: Integer, texto: String, ponderacion: Integer): void
+        + cancelar(): void
+        + aceptar(): void
+    }
+
+    class BusquedaCandidatosView <<View>> {
+        + abrirEvaluarCandidatos(): void
+        + buscar(nombre: String, apellido: String, numeroCandidato: Long): void
+        + seleccionarCandidatos(idsCandidatos: List<Long>): void
+        + quitarCandidatos(idsCandidatos: List<Long>): void
+        + siguiente(idsCandidatos: List<Long>): void
+    }
+
+    class EvaluacionCandidatosView <<View>> {
+        + mostrar(idsCandidatos: List<Long>): void
+        + seleccionarPuesto(puestoSeleccionado: PuestoDTO.Seleccion): void
+        + siguiente(): void
+        + cancelar(): void
+        + finalizar(): void
+        + exportarExcel(): void
+        - generarLibroExcel(claves: List<EvaluacionDTO.ClaveGenerada>): void
+    }
+
+    class CuestionarioView <<View>> {
+        + ingresarAlCuestionario(): void
+        + cancelar(): void
+        + aceptar(): void
+        + seleccionarOpcion(idItemPregunta: Long, idOpcion: Long): void
+        + siguienteBloque(): void
+        + finalizarEvaluacion(): void
+        + validarRespuestasCompletas(): Boolean
+    }
+
+    class OrdenMeritoView <<View>> {
+        + abrirOrdenMerito(): void
+        + cancelar(): void
+        + buscar(idEmpresa: Long, nombrePuesto: String, codigo: String): void
+        + emitirOrdenMerito(idPuesto: Long): void
+        + seleccionarEvaluacion(idEvaluacion: Long): void
+        + generar(): void
+    }
+
+    class ReporteOrdenMeritoView <<View>> {
+        + mostrar(idPuesto: Long, idEvaluacion: Long): void
+        + generarPdf(): void
+    }
+
+    class AuthController <<Controller>> {
+        + iniciarSesion(peticion: IniciarSesion): ResponseEntity<?>
+        + cerrarSesion(): ResponseEntity<?>
+        + obtenerPerfil(authentication: Authentication): ResponseEntity<Object>
+        + iniciarSesionCandidato(peticion: CandidatoDTO.IniciarSesion): ResponseEntity<CandidatoDTO.SesionIniciada>
+    }
+
+    class CompetenciaController <<Controller>> {
+        + obtenerParaSelect(): ResponseEntity<List<ComunDTO.ItemSeleccion>>
+    }
+
+    class FactorController <<Controller>> {
+        + obtenerParaSelect(idCompetencia: Long): ResponseEntity<List<ComunDTO.ItemSeleccion>>
+    }
+
+    class PreguntaController <<Controller>> {
+        + obtenerPaginados(idCompetencia: Long, idFactor: Long, nombrePregunta: String, pageable: Pageable): ResponseEntity<Page<PreguntaDTO.Resumen>>
+        + obtenerPorId(id: Long): ResponseEntity<PreguntaDTO.Detalle>
+        + crear(peticion: PreguntaDTO.Guardar): ResponseEntity<PreguntaDTO.Detalle>
+        + actualizar(id: Long, peticion: PreguntaDTO.Guardar): ResponseEntity<PreguntaDTO.Detalle>
+        + eliminar(id: Long): ResponseEntity<Void>
+    }
+
+    class IaController <<Controller>> {
+        + generarPregunta(peticion: PreguntaDTO.IaPeticion): ResponseEntity<PreguntaDTO.IaRespuesta>
+    }
+
+    class CandidatoController <<Controller>> {
+        + obtenerPaginados(nombre: String, apellido: String, numeroCandidato: Long, pageable: Pageable): ResponseEntity<Page<CandidatoDTO.Resumen>>
+        + importarCsv(archivo: MultipartFile, file: MultipartFile): ResponseEntity<List<CandidatoDTO.Resumen>>
+    }
+
+    class PuestoController <<Controller>> {
+        + obtenerParaSelect(): ResponseEntity<List<PuestoDTO.Seleccion>>
+    }
+
+    class EvaluacionController <<Controller>> {
+        + validarCandidatos(idsCandidatos: List<Long>): ResponseEntity<Void>
+        + generar(peticion: EvaluacionDTO.Generar): ResponseEntity<List<EvaluacionDTO.ClaveGenerada>>
+    }
+
+    class CuestionarioController <<Controller>> {
+        + iniciar(idCuestionario: Long): ResponseEntity<CuestionarioDTO.Inicio>
+        + obtenerBloque(idCuestionario: Long, numeroBloque: int): ResponseEntity<CuestionarioDTO.Bloque>
+        + guardarRespuestas(idCuestionario: Long, numeroBloque: int, respuestas: Map<Long, List<Long>>): ResponseEntity<Void>
+        + expirar(idCuestionario: Long): ResponseEntity<Void>
+    }
+
+    class ReporteController <<Controller>> {
+        + obtenerPuestosPaginados(idEmpresa: Long, nombrePuesto: String, codigo: String, pageable: Pageable): ResponseEntity<Page<PuestoDTO.Resumen>>
+        + obtenerOrdenMerito(idPuesto: Long, idEvaluacion: Long): ResponseEntity<EvaluacionDTO.ReporteOrdenMerito>
+        + obtenerEvaluacionesPorPuesto(idPuesto: Long): ResponseEntity<List<EvaluacionDTO.Resumen>>
+    }
+
+    class EmpresaController <<Controller>> {
+        + obtenerParaSelect(): ResponseEntity<List<ComunDTO.ItemSeleccion>>
+    }
+}
+
+' ==========================================
+' SERVICIOS DEL SISTEMA (Lógica de Negocio)
+' ==========================================
+package "Servicios del Sistema" {
+
+    class SecurityService <<Servicio>> {
+        + autenticarConsultor(usuario: String, contrasenia: String): Map<String, Object>
+        + autenticarCandidato(peticion: CandidatoDTO.IniciarSesion): Map<String, Object>
+        + obtenerPerfilUsuario(nombrePrincipal: String, rol: String): Object
+        + esPropietarioCuestionario(idCuestionario: Long): Boolean
+    }
+
+    class JwtService <<Servicio>> {
+        + generarToken(nombreUsuario: String, rol: String): String
+        + generarJwtCookie(jwt: String): ResponseCookie
+        + obtenerCleanJwtCookie(): ResponseCookie
+        + extraerNombreUsuario(token: String): String
+        + extraerRol(token: String): String
+        + esTokenValido(token: String): boolean
+    }
+
+    class LdapService <<Servicio>> {
+        + esUsuarioActivo(nombreUsuario: String): boolean
+        + obtenerPerfilUsuario(nombreUsuario: String): Map<String, Object>
+    }
+
+    class CandidatoService <<Servicio>> {
+        + obtenerCandidatosPaginados(nombre: String, apellido: String, numeroCandidato: Long, pageable: Pageable): Page<CandidatoDTO.Resumen>
+        + procesarCandidatosCsv(file: MultipartFile): List<CandidatoDTO.Resumen>
+        + buscarPorNumeroDocumento(nroDocumento: String): Candidato
+    }
+
+    class CompetenciaService <<Servicio>> {
+        + listarCompetencias(codigo: String, nombre: String, pageable: Pageable): Page<CompetenciaResumenDTO>
+        + obtenerCompetenciasParaSelect(): List<ComunDTO.ItemSeleccion>
+        + darDeAltaCompetencia(datos: AltaCompetenciaDTO): Competencia
+        + modificarCompetencia(id: Long,datos: AltaCompetenciaDTO): Competencia
+        + darDeBajaCompetencia(id: Long): void
+    }
+    note top of CompetenciaService
+        <b>Regla de Negocio (Baja Lógica):</b>
+        Permite edición de textos (nombre, descripción).
+        Para cambios estructurales (ej. Tipo, Factores asociados),
+        se bloquea la edición y se exige dar de baja la actual
+        para crear una nueva (salvo que la competencia aún
+        no posea evaluaciones históricas asociadas).
+    end note
+
+    class FactorService <<Servicio>> {
+        + listarFactores(idCompetencia: Long, pageable: Pageable): Page<FactorResumenDTO>
+        + obtenerFactoresParaSelect(idCompetencia: Long): List<ComunDTO.ItemSeleccion>
+        + darDeAltaFactor(datos: AltaFactorDTO): Factor
+        + modificarFactor(id: Long,datos: AltaFactorDTO): Factor
+        + darDeBajaFactor(id: Long): void
+    }
+    note top of FactorService
+        <b>Regla de Negocio (Baja Lógica):</b>
+        Aplica la misma política de integridad que Competencia.
+        Modificaciones estéticas permitidas; cambios estructurales
+        requieren baja y nueva alta. Es válido agregar nuevas
+        preguntas asociadas.
+    end note
+
+    class PuestoService <<Servicio>> {
+        + listarPuestos(codigo: String, nombre: String, idEmpresa: Long, pageable: Pageable): Page<PuestoResumenDTO>
+        + obtenerPuestosParaSelect(): List<PuestoDTO.Seleccion>
+        + buscarPuesto(id: Long): PuestoDetalleDTO
+        + darDeAltaPuesto(datos: AltaPuestoDTO): PuestoDetalleDTO
+        + modificarPuesto(id: Long, datos: AltaPuestoDTO): PuestoDetalleDTO
+        + darDeBajaPuesto(id: Long): void
+        - validarPonderaciones(caracteristicas: List<CompetenciaPuestoDTO>): void
+        - validarPuestoSinEvaluaciones(idPuesto: Long): void
+    }
+    note right of PuestoService::modificarPuesto
+        <b>Regla de Negocio (Bloqueo por uso):</b>
+        Se permite modificar datos descriptivos. Sin embargo,
+        el método <b>validarPuestoSinEvaluaciones</b> bloquea la modificación
+        de competencias o ponderaciones si ya posee evaluaciones asociadas.
+    end note
+
+    class PreguntaService <<Servicio>> {
+        + obtenerTodasLasPreguntasResumen(idCompetencia: Long, idFactor: Long, nombrePregunta: String, pageable: Pageable): Page<PreguntaDTO.Resumen>
+        + obtenerPreguntaPorId(id: Long): PreguntaDTO.Detalle
+        + crearPregunta(peticion: PreguntaDTO.Guardar): PreguntaDTO.Detalle
+        + actualizarPregunta(id: Long, peticion: PreguntaDTO.Guardar): PreguntaDTO.Detalle
+        + eliminarPregunta(id: Long): void
+        - validarPreguntaNoDuplicada(idFactor: Long, nombre: String, texto: String, idExcluir: Long): void
+        - validarPonderacionesOpciones(opciones: List<PreguntaDTO.OpcionGuardar>): void
+    }
+    note right of PreguntaService
+        <b>Regla de Negocio (Versionado):</b>
+        Las opciones se gestionan a través de la Pregunta. Si se
+        modifica una pregunta/opción ya utilizada en un cuestionario,
+        el sistema crea automáticamente una nueva versión de la misma.
+    end note
+
+    class EvaluacionService <<Servicio>> {
+        + validarCandidatosDisponibles(idsCandidatos: List<Long>): void
+        - validarCompetenciasEvaluables(puesto: Puesto): void
+        + generarEvaluacion(peticion: EvaluacionDTO.Generar): List<EvaluacionDTO.ClaveGenerada>
+        + generarEstructuraCuestionario(cuestionario: Cuestionario, puesto: Puesto): void
+        - seleccionarPreguntasParaPuesto(puesto: Puesto): List<Pregunta>
+        - armarBloquesCuestionario(cuestionario: Cuestionario, preguntasSeleccionadas: List<Pregunta>, porBloque: int): void
+        - generarClaveAccesoUnica(): String
+    }
+
+    class CuestionarioService <<Servicio>> {
+        + iniciarCuestionario(idCuestionario: Long): CuestionarioDTO.Inicio
+        + obtenerBloque(idCuestionario: Long, numeroBloque: int): CuestionarioDTO.Bloque
+        - calcularBloqueActual(cuestionario: Cuestionario): int
+        + guardarRespuestasBloque(idCuestionario: Long, numeroBloque: int, respuestas: Map<Long, List<Long>>): void
+        + finalizarPorTiempoAgotado(idCuestionario: Long): void
+        - validarDisponibilidadYCerrarSiVencio(cuestionario: Cuestionario, ahora: LocalDateTime, validarMaxAccesos: boolean): void
+        + finalizarCuestionariosVencidos(): void
+    }
+    note right of CuestionarioService
+      <b>Decisiones de Implementación (Spring Boot):</b>
+      • <b>iniciarCuestionario:</b> Si el cuestionario no tiene bloques, genera su estructura.
+      • <b>guardarRespuestasBloque:</b> Al completar el último bloque publica
+        CuestionarioCompletadoEvent; PuntajeAsyncService calcula los puntajes
+        en forma asincrónica (AFTER_COMMIT + @Async).
+      • <b>finalizarCuestionariosVencidos:</b> Lo invoca CuestionarioVencimientoScheduler (cron 00:00).
+    end note
+
+    class CuestionarioVencimientoScheduler <<Servicio>> {
+        + <<Scheduled>> procesarCuestionariosVencidos(): void
+    }
+
+    class PuntajeAsyncService <<Servicio>> {
+        + <<Async>> calcularPuntajesAsync(event: CuestionarioCompletadoEvent): void
+        + calcularPuntajeSincrono(idCuestionario: Long): Double
+    }
+
+    class ReporteService <<Servicio>> {
+        + generarOrdenMerito(idPuesto: Long, idEvaluacion: Long): EvaluacionDTO.ReporteOrdenMerito
+        - esCandidatoAprobado(cuestionario: Cuestionario, puesto: Puesto): boolean
+        + obtenerPuestosParaReporte(idEmpresa: Long, nombrePuesto: String, codigo: String, pageable: Pageable): Page<PuestoDTO.Resumen>
+        + obtenerResumenEvaluacionesPorPuesto(idPuesto: Long): List<EvaluacionDTO.Resumen>
+        + emitirReporteComparativo(idEvaluacion: Long, idCandidato: Long): ReporteComparativoDTO
+        - calcularComparativaCompetencias(cuestionario: Cuestionario, puesto: Puesto): List<ComparativaCompetenciaDTO>
+    }
+
+    class EmpresaService <<Servicio>> {
+        + obtenerEmpresasParaSelect(): List<ComunDTO.ItemSeleccion>
+    }
+
+    class IaGeneracionService <<Servicio>> {
+        + generarPregunta(peticion: PreguntaDTO.IaPeticion): PreguntaDTO.IaRespuesta
+    }
+
+    class ServicioAuditoria <<Servicio>> {
+        + registrarBaja(entidad: Auditable): void
+    }
+}
+
+' ==========================================
+' ACCESO A DATOS (DAOs / Repositorios)
+' ==========================================
+package "Acceso a Datos (DAOs)" {
+
+    interface "JpaRepository<T, ID>" as DAO <<DAO>> {
+        + findById(id: ID): Optional<T>
+        + findAll(): List<T>
+        + save(entidad: T): T
+        + saveAll(entidades: List<T>): List<T>
+        + delete(entidad: T): void
+        + deleteById(id: ID): void
+        + existsById(id: ID): boolean
+        + count(): long
+    }
+    note top of DAO
+        Las implementaciones de los repositorios las
+        genera Spring Data JPA en tiempo de ejecución.
+    end note
+
+    interface CandidatoRepository <<DAO>> {
+        + findByNumeroCandidato(numeroCandidato: Long): Optional<Candidato>
+        + findByNumeroDocumento(numeroDocumento: String): Optional<Candidato>
+        + findByNumeroCandidatoIn(numerosCandidatos: List<Long>): List<Candidato>
+        + buscarConFiltros(nombre: String, apellido: String, numeroCandidato: Long, pageable: Pageable): Page<Candidato>
+    }
+
+    interface EvaluacionRepository <<DAO>> {
+        + findByPuestoId(puestoId: Long): List<Evaluacion>
+    }
+
+    interface CuestionarioRepository <<DAO>> {
+        + findByClaveAcceso(claveAcceso: String): Optional<Cuestionario>
+        ' --- Consultas para Orden de Merito ---
+        + findByEvaluacionId(evaluacionId: Long): List<Cuestionario>
+        + findByEvaluacionPuestoId(puestoId: Long): List<Cuestionario>
+        + findByCandidatoIdInAndEstadoIn(idsCandidatos: List<Long>, estados: List<EstadoCuestionario>): List<Cuestionario>
+        + findByEstadoIn(estados: List<EstadoCuestionario>): List<Cuestionario>
+        ' --- para Reporte Comparativo ---
+        + buscarPorEvaluacionYCandidato(idEval: Long, idCandidato: Long): Cuestionario
+        + findExpiredQuestionnaires(now: LocalDateTime, states: List<EstadoCuestionario>): List<Cuestionario>
+    }
+
+    interface PreguntaRepository <<DAO>> {
+        + buscarConFiltros(idCompetencia: Long, idFactor: Long, nombre: String, pageable: Pageable): Page<Pregunta>
+        + findByIdAndFechaBajaIsNull(id: Long): Optional<Pregunta>
+        + existsByFactorIdAndNombreIgnoreCaseAndFechaBajaIsNull(factorId: Long, nombre: String): boolean
+        + existsByFactorIdAndTextoIgnoreCaseAndFechaBajaIsNull(factorId: Long, texto: String): boolean
+        + existsByFactorIdAndNombreIgnoreCaseAndFechaBajaIsNullAndIdNot(factorId: Long, nombre: String, id: Long): boolean
+        + existsByFactorIdAndTextoIgnoreCaseAndFechaBajaIsNullAndIdNot(factorId: Long, texto: String, id: Long): boolean
+
+        ' --- Para generar exámenes ---
+        + findActiveByFactorId(factorId: Long): List<Pregunta>
+
+        ' para validar si esta siendo usada en un cuestionario si se quiere modificar (versionado)
+        + estaEnUso(id: Long): Boolean
+    }
+
+    interface PuestoRepository <<DAO>> {
+        + buscarFiltrado(codigo: String, nombre: String, idEmpresa: Long, pageable: Pageable): Page<Puesto>
+        + findAllActivePositions(): List<Puesto>
+        + buscarParaReporte(idEmpresa: Long, nombre: String, codigo: String, pageable: Pageable): Page<Puesto>
+    }
+
+    interface CompetenciaRepository <<DAO>> {
+        ' competencias que tienen al menos un factor con 2 o más preguntas activas
+        ' para comparar con las competencias al momento de emitir evaluacion para un puesto (no se puede emitir si las comp. no son validas)
+        + findValidCompetencyIds(): List<Long>
+        + findByFechaBajaIsNullOrderByNombreAsc(): List<Competencia>
+    }
+
+    interface FactorRepository <<DAO>> {
+        + findByFechaBajaIsNullOrderByNombreAsc(): List<Factor>
+        + findByCompetenciaIdAndFechaBajaIsNullOrderByNombreAsc(competenciaId: Long): List<Factor>
+    }
+
+    interface EmpresaRepository <<DAO>> {
+        + findByFechaBajaIsNullOrderByNombreAsc(): List<Empresa>
+    }
+
+    interface ConsultorRepository <<DAO>> {
+        + findByUsername(username: String): Optional<Consultor>
+    }
+
+    interface AuditoriaDAO <<DAO>> {
+        + buscarPorEntidad(tipoEntidad: String): List<RegistroAuditoria>
+    }
+}
+
+' ==========================================
+' OBJETOS DE TRANSFERENCIA DE DATOS (DTOs de Negocio)
+' ==========================================
+package "Objetos de Transferencia de Datos (DTOs)" {
+
+    ' --- REPORTE COMPARATIVO (CU027) ---
+    class ReporteComparativoDTO <<DTO>> {
+        + nombreEmpresa: String
+        + nombrePuesto: String
+        + descripcionPuesto: String
+        + nombreCandidato: String
+        + apellidoCandidato: String
+        + tipoDocumento: String
+        + nroDocumento: String
+        + nroCandidato: String
+        + fechaEvaluacion: DateTime
+        + emitidoPor: String
+        + fechaEmision: DateTime
+        + competencias: List<ComparativaCompetenciaDTO>
+    }
+
+    class ComparativaCompetenciaDTO <<DTO>> {
+        + nombreCompetencia: String
+        + puntajeRequerido: Double
+        + puntajeObtenido: Double
+        + diferencia: Double
+    }
+
+    ' --- ENTRADAS DE FORMULARIOS / REQUESTS (Con relaciones complejas) ---
+    class AltaPuestoDTO <<DTO>> {
+        + codigo: String
+        + nombre: String
+        + descripcion: String
+        + idEmpresa: Long
+        + caracteristicas: List<CompetenciaPuestoDTO>
+    }
+
+    class CompetenciaPuestoDTO <<DTO>> {
+        + idCompetencia: Long
+        + ponderacionRequerida: Integer
+    }
+
+    ' --- DTOs IMPLEMENTADOS EN BACKEND ---
+    class "ComunDTO.ItemSeleccion" as ComunDTO_ItemSeleccion <<DTO>> {
+        + id: Long
+        + nombre: String
+    }
+
+    class "PreguntaDTO.Guardar" as PreguntaDTO_Guardar <<DTO>> {
+        + idFactor: Long
+        + nombre: String
+        + texto: String
+        + descripcion: String
+        + tipo: TipoPregunta
+        + opciones: List<PreguntaDTO.OpcionGuardar>
+    }
+
+    class "PreguntaDTO.OpcionGuardar" as PreguntaDTO_OpcionGuardar <<DTO>> {
+        + ordenVisualizacion: Integer
+        + ponderacion: Integer
+        + texto: String
+    }
+
+    class "PreguntaDTO.Resumen" as PreguntaDTO_Resumen <<DTO>> {
+        + id: Long
+        + fechaModificacion: LocalDateTime
+        + nombreCompetencia: String
+        + nombreFactor: String
+        + nombrePregunta: String
+    }
+
+    class "PreguntaDTO.Detalle" as PreguntaDTO_Detalle <<DTO>> {
+        + id: Long
+        + idFactor: Long
+        + nombre: String
+        + texto: String
+        + descripcion: String
+        + tipo: TipoPregunta
+        + opciones: List<PreguntaDTO.OpcionDetalle>
+    }
+
+    class "PreguntaDTO.OpcionDetalle" as PreguntaDTO_OpcionDetalle <<DTO>> {
+        + id: Long
+        + ordenVisualizacion: Integer
+        + ponderacion: Integer
+        + texto: String
+    }
+
+    class "PreguntaDTO.IaPeticion" as PreguntaDTO_IaPeticion <<DTO>> {
+        + nombreCompetencia: String
+        + nombreFactor: String
+        + nombrePregunta: String
+        + descripcion: String
+        + contextoExtra: String
+    }
+
+    class "PreguntaDTO.IaRespuesta" as PreguntaDTO_IaRespuesta <<DTO>> {
+        + nombrePregunta: String
+        + descripcion: String
+        + tipo: TipoPregunta
+        + texto: String
+        + opciones: List<PreguntaDTO.OpcionGenerada>
+    }
+
+    class "PreguntaDTO.OpcionGenerada" as PreguntaDTO_OpcionGenerada <<DTO>> {
+        + texto: String
+        + ponderacion: Integer
+    }
+
+    class "CandidatoDTO.IniciarSesion" as CandidatoDTO_IniciarSesion <<DTO>> {
+        + claveAcceso: String
+    }
+
+    class "CandidatoDTO.SesionIniciada" as CandidatoDTO_SesionIniciada <<DTO>> {
+        + idCuestionario: Long
+    }
+
+    class "CandidatoDTO.Resumen" as CandidatoDTO_Resumen <<DTO>> {
+        + id: Long
+        + nombre: String
+        + apellido: String
+        + numeroCandidato: Long
+    }
+
+    class "PuestoDTO.Seleccion" as PuestoDTO_Seleccion <<DTO>> {
+        + id: Long
+        + nombre: String
+        + empresa: String
+        + competencias: List<PuestoDTO.CompetenciaRequerida>
+    }
+
+    class "PuestoDTO.CompetenciaRequerida" as PuestoDTO_CompetenciaRequerida <<DTO>> {
+        + nombre: String
+        + ponderacionRequerida: Integer
+        + cumpleCondicion: boolean
+    }
+
+    class "PuestoDTO.Resumen" as PuestoDTO_Resumen <<DTO>> {
+        + id: Long
+        + codigo: String
+        + nombrePuesto: String
+        + nombreEmpresa: String
+        + totalCandidatos: int
+        + evaluacionesCompletadas: int
+    }
+
+    class "EvaluacionDTO.Generar" as EvaluacionDTO_Generar <<DTO>> {
+        + idPuesto: Long
+        + idsCandidatos: List<Long>
+    }
+
+    class "EvaluacionDTO.ClaveGenerada" as EvaluacionDTO_ClaveGenerada <<DTO>> {
+        + numeroCandidato: String
+        + nombre: String
+        + apellido: String
+        + claveAcceso: String
+    }
+
+    class "EvaluacionDTO.Resumen" as EvaluacionDTO_Resumen <<DTO>> {
+        + id: Long
+        + descripcion: String
+    }
+
+    class "EvaluacionDTO.ReporteOrdenMerito" as EvaluacionDTO_ReporteOrdenMerito <<DTO>> {
+        + nombreEmpresa: String
+        + nombrePuesto: String
+        + emitidoPor: String
+        + fechaEmision: LocalDateTime
+        + candidatosAprobados: List<EvaluacionDTO.ReporteCandidato>
+        + candidatosRechazadosOIncompletos: List<EvaluacionDTO.ReporteCandidato>
+        + {static} from(puesto: Puesto, consultor: String, fechaEmision: LocalDateTime, aprobados: List<ReporteCandidato>, noAprobados: List<ReporteCandidato>): ReporteOrdenMerito
+    }
+
+    class "EvaluacionDTO.ReporteCandidato" as EvaluacionDTO_ReporteCandidato <<DTO>> {
+        + nombre: String
+        + apellido: String
+        + tipoDocumento: String
+        + numeroDocumento: String
+        + numeroCandidato: String
+        + estado: String
+        + puntaje: Double
+        + fechaInicio: LocalDateTime
+        + fechaFin: LocalDateTime
+        + cantidadAccesos: Integer
+        + {static} from(cuestionario: Cuestionario): ReporteCandidato
+    }
+
+    class "CuestionarioDTO.Inicio" as CuestionarioDTO_Inicio <<DTO>> {
+        + idCuestionario: Long
+        + totalBloques: int
+        + bloqueActual: int
+        + duracionMinutos: int
+        + estado: String
+        + fechaInicio: LocalDateTime
+    }
+
+    class "CuestionarioDTO.Bloque" as CuestionarioDTO_Bloque <<DTO>> {
+        + id: Long
+        + itemsPregunta: List<CuestionarioDTO.ItemPregunta>
+    }
+
+    class "CuestionarioDTO.ItemPregunta" as CuestionarioDTO_ItemPregunta <<DTO>> {
+        + id: Long
+        + ordenVisualizacion: int
+        + texto: String
+        + esMultiple: boolean
+        + itemsOpcion: List<CuestionarioDTO.ItemOpcion>
+    }
+
+    class "CuestionarioDTO.ItemOpcion" as CuestionarioDTO_ItemOpcion <<DTO>> {
+        + id: Long
+        + ordenVisualizacion: int
+        + texto: String
+        + estaRespondida: Boolean
+    }
+
+    class ApiErrorResponse <<DTO>> {
+        + timestamp: LocalDateTime
+        + status: Integer
+        + error: String
+        + message: String
+        + path: String
+        + validationErrors: Map<String, String>
+    }
+
+    class CuestionarioCompletadoEvent <<DTO>> {
+        + idCuestionario: Long
+    }
+
+    note as NotaDTOs
+        <b>Criterio de Modelado:</b>
+        Solo se modelaron los DTO que por el momento consideramos
+        más relevantes en cuanto a decisiones de diseño, ya que
+        los de detalle, resumen o altas se pueden deducir e interpretar.
+    end note
+
+}
+
+' ==========================================
+' ENTIDADES DE DOMINIO
+' ==========================================
+package "Dominio" {
+
+    interface Auditable {
+        + getIdentificadorAuditoria(): Long
+        + getTipoEntidad(): String
+    }
+
+    class RegistroAuditoria {
+        - fechaHora: DateTime
+        - tipoEntidad: String
+        - idEntidadEliminada: Long
+        - descripcion: String
+    }
+
+    note bottom of RegistroAuditoria
+      <b>Decisión de Diseño sobre 'tipoEntidad' (String vs Enum):</b>
+      Se modela como <b>String</b> en lugar de un <b>Enum</b> por:
+      • <b>Desacoplamiento y OCP (Principio Abierto/Cerrado):</b>
+        La auditoría es un módulo transversal. Al usar un String, el sistema puede comenzar
+        a auditar nuevas entidades dinámicamente sin la necesidad de modificar y recompilar
+        una enumeración centralizada cada vez que el modelo de dominio crece.
+    end note
+
+    class Consultor {
+        - username: String
+    }
+
+    class Candidato {
+        - numeroCandidato: Long
+        - tipoDocumento: TipoDocumento
+        - numeroDocumento: String
+        - nombre: String
+        - apellido: String
+        - fechaNacimiento: LocalDate
+        - genero: Genero
+        - email: String
+        - escolaridad: String
+        - nacionalidad: String
+    }
+
+    class Empresa {
+        - nombre: String
+        - fechaBaja: LocalDateTime
+    }
+
+    class Puesto {
+        - codigo: String
+        - nombre: String
+        - descripcion: String
+        - fechaBaja: LocalDateTime
+    }
+
+    class PuestoCompetencia {
+        - ponderacionRequerida: Integer
+    }
+
+    class Competencia {
+        - codigo: String
+        - nombre: String
+        - descripcion: String
+        - tipo: TipoCompetencia
+        - fechaBaja: LocalDateTime
+    }
+
+    class Factor {
+        - codigo: String
+        - nombre: String
+        - descripcion: String
+        - numeroOrden: Integer
+        - fechaBaja: LocalDateTime
+    }
+
+    class Pregunta {
+        - version: Integer
+        - nombre: String
+        - texto: String
+        - descripcion: String
+        - tipo: TipoPregunta
+        - fechaModificacion: LocalDateTime
+        - fechaBaja: LocalDateTime
+        + Pregunta()
+        + getOpciones(): List<Opcion>
+        + setFactor(factor: Factor): void
+        + setNombre(nombre: String): void
+        + setTexto(texto: String): void
+        + setTipo(tipo: TipoPregunta): void
+    }
+
+    class Opcion {
+        - ordenVisualizacion: Integer
+        - ponderacion: Integer
+        - texto: String
+        + Opcion()
+    }
+
+    class Evaluacion {
+        - codigo: String
+        - fechaCreacion: LocalDateTime
+        - fechaCierre: LocalDateTime
+        - duracion: Integer
+        - cantPreguntasPorBloque: Integer
+        + Evaluacion()
+        + setCodigo(codigo: String): void
+        + setPuesto(puesto: Puesto): void
+        + setConsultor(consultor: Consultor): void
+        + setDuracion(duracion: Integer): void
+        + setCantPreguntasPorBloque(cantPreguntasPorBloque: Integer): void
+    }
+
+    class Cuestionario {
+        - claveAcceso: String
+        - fechaInicio: LocalDateTime
+        - fechaFin: LocalDateTime
+        - ultimoAcceso: LocalDateTime
+        - cantidadAccesos: Integer
+        - puntajeTotal: Double
+        - estado: EstadoCuestionario
+        + Cuestionario()
+        + getPuntajesCompetencias(): List<PuntajeCompetencia>
+        + setEvaluacion(evaluacion: Evaluacion): void
+        + setCandidato(candidato: Candidato): void
+        + setClaveAcceso(claveAcceso: String): void
+        + setEstado(estado: EstadoCuestionario): void
+        + setFechaInicio(fechaInicio: LocalDateTime): void
+        + setFechaFin(fechaFin: LocalDateTime): void
+        + setCantidadAccesos(cantidadAccesos: Integer): void
+        + setUltimoAcceso(ultimoAcceso: LocalDateTime): void
+        + setPuntajeTotal(puntajeTotal: Double): void
+    }
+
+    class Bloque {
+        - numeroBloque: Integer
+        + Bloque()
+    }
+
+    class ItemPregunta {
+        - ordenVisualizacion: Integer
+        - puntajeObtenido: Double
+        + ItemPregunta()
+    }
+
+    class ItemOpcion {
+        - estaRespondida: Boolean
+        + ItemOpcion()
+        + setEstaRespondida(estaRespondida: Boolean): void
+    }
+
+    class PuntajeCompetencia {
+        - puntaje: Double
+        + PuntajeCompetencia()
+        + getPuntajesFactores(): List<PuntajeFactor>
+        + setPuntaje(puntaje: Double): void
+    }
+
+    class PuntajeFactor {
+        - puntaje: Double
+        + PuntajeFactor()
+        + setFactor(factor: Factor): void
+        + setPuntaje(puntaje: Double): void
+    }
+}
+
+' ==========================================
+' RELACIONES ENTRE CAPAS Y ELEMENTOS
+' ==========================================
+
+' --- Vistas -> Controladores ---
+GestionarPreguntasView ..> CompetenciaController
+GestionarPreguntasView ..> FactorController
+GestionarPreguntasView ..> PreguntaController
+
+AltaPreguntaView ..> CompetenciaController
+AltaPreguntaView ..> FactorController
+AltaPreguntaView ..> IaController
+AltaPreguntaView ..> PreguntaController
+
+BusquedaCandidatosView ..> CandidatoController
+BusquedaCandidatosView ..> EvaluacionController
+EvaluacionCandidatosView ..> PuestoController
+EvaluacionCandidatosView ..> EvaluacionController
+
+CuestionarioView ..> AuthController
+CuestionarioView ..> CuestionarioController
+
+OrdenMeritoView ..> EmpresaController
+OrdenMeritoView ..> ReporteController
+ReporteOrdenMeritoView ..> ReporteController
+
+' --- Controladores -> Servicios ---
+AuthController ..> SecurityService
+CompetenciaController ..> CompetenciaService
+FactorController ..> FactorService
+PreguntaController ..> PreguntaService
+IaController ..> IaGeneracionService
+CandidatoController ..> CandidatoService
+PuestoController ..> PuestoService
+EvaluacionController ..> EvaluacionService
+CuestionarioController ..> CuestionarioService
+ReporteController ..> ReporteService
+EmpresaController ..> EmpresaService
+
+' --- Herencia de DAOs (JpaRepository Base) ---
+DAO <|-- CandidatoRepository
+DAO <|-- EvaluacionRepository
+DAO <|-- CuestionarioRepository
+DAO <|-- PreguntaRepository
+DAO <|-- PuestoRepository
+DAO <|-- CompetenciaRepository
+DAO <|-- FactorRepository
+DAO <|-- EmpresaRepository
+DAO <|-- ConsultorRepository
+DAO <|-- AuditoriaDAO
+
+' --- Servicios -> Repositorios / DAOs y Otros Servicios ---
+SecurityService ..> ConsultorRepository : "valida usuario"
+SecurityService ..> CuestionarioRepository : "valida acceso"
+SecurityService ..> CandidatoService : "obtiene perfil"
+SecurityService ..> JwtService : "genera token"
+SecurityService ..> LdapService : "obtiene perfil consultor"
+AuthController ..> JwtService : "cookie de sesión"
+
+CandidatoService ..> CandidatoRepository : "consulta / persiste"
+
+CompetenciaService ..> CompetenciaRepository : "consulta / persiste"
+CompetenciaService ..> ServicioAuditoria : "registra auditoría"
+
+FactorService ..> FactorRepository : "consulta / persiste"
+FactorService ..> CompetenciaRepository : "valida competencia"
+FactorService ..> ServicioAuditoria : "registra auditoría"
+
+PuestoService ..> PuestoRepository : "consulta / persiste"
+PuestoService ..> EmpresaRepository : "valida empresa"
+PuestoService ..> CompetenciaRepository : "valida competencias"
+PuestoService ..> ServicioAuditoria : "registra auditoría"
+
+PreguntaService ..> PreguntaRepository : "consulta / persiste"
+PreguntaService ..> FactorRepository : "valida factor"
+PreguntaService ..> ServicioAuditoria : "registra auditoría"
+
+EvaluacionService ..> PuestoRepository : "valida puesto"
+EvaluacionService ..> CompetenciaRepository : "valida competencias evaluables"
+EvaluacionService ..> CandidatoRepository : "obtiene candidatos"
+EvaluacionService ..> EvaluacionRepository : "guarda evaluación"
+EvaluacionService ..> CuestionarioRepository : "genera / valida cuestionarios"
+EvaluacionService ..> PreguntaRepository : "obtiene preguntas activas"
+EvaluacionService ..> ConsultorRepository : "obtiene consultor"
+
+CuestionarioService ..> CuestionarioRepository : "obtiene / guarda"
+CuestionarioService ..> EvaluacionService : "genera estructura fallback"
+CuestionarioVencimientoScheduler ..> CuestionarioService : "finaliza vencidos"
+PuntajeAsyncService ..> CuestionarioCompletadoEvent : "escucha (AFTER_COMMIT)"
+PuntajeAsyncService ..> CuestionarioRepository : "persiste puntajes"
+
+ReporteService ..> PuestoRepository : "obtiene puesto"
+ReporteService ..> EvaluacionRepository : "obtiene evaluaciones"
+ReporteService ..> CuestionarioRepository : "obtiene cuestionarios y puntajes"
+ReporteService ..> PuntajeAsyncService : "calcula puntaje pendiente"
+
+EmpresaService ..> EmpresaRepository : "consulta"
+
+ServicioAuditoria ..> AuditoriaDAO : "registra auditoría"
+
+' --- Servicios -> DTOs Esenciales de Negocio ---
+PuestoService ..> AltaPuestoDTO : "procesa <"
+PuestoService ..> PuestoDTO_Seleccion : "retorna >"
+
+PreguntaService ..> PreguntaDTO_Guardar : "procesa <"
+PreguntaService ..> PreguntaDTO_Resumen : "retorna >"
+PreguntaService ..> PreguntaDTO_Detalle : "retorna >"
+
+EvaluacionService ..> EvaluacionDTO_Generar : "procesa <"
+EvaluacionService ..> EvaluacionDTO_ClaveGenerada : "retorna >"
+
+CuestionarioService ..> CuestionarioDTO_Inicio : "retorna >"
+CuestionarioService ..> CuestionarioDTO_Bloque : "retorna >"
+CuestionarioService ..> CuestionarioCompletadoEvent : "publica >"
+
+ReporteService ..> ReporteComparativoDTO : "emite >"
+ReporteService ..> EvaluacionDTO_ReporteOrdenMerito : "emite >"
+
+IaGeneracionService ..> PreguntaDTO_IaPeticion : "procesa <"
+IaGeneracionService ..> PreguntaDTO_IaRespuesta : "genera >"
+
+SecurityService ..> CandidatoDTO_IniciarSesion : "procesa <"
+AuthController ..> CandidatoDTO_SesionIniciada : "retorna >"
+
+' --- Estructura interna de DTOs ---
+AltaPuestoDTO "1" *-- "1..*" CompetenciaPuestoDTO
+
+PreguntaDTO_Guardar "1" *-- "2..*" PreguntaDTO_OpcionGuardar
+PreguntaDTO_Detalle "1" *-- "2..*" PreguntaDTO_OpcionDetalle
+PreguntaDTO_IaRespuesta "1" *-- "2..*" PreguntaDTO_OpcionGenerada
+PuestoDTO_Seleccion "1" *-- "1..*" PuestoDTO_CompetenciaRequerida
+EvaluacionDTO_ReporteOrdenMerito "1" *-- "0..*" EvaluacionDTO_ReporteCandidato
+
+ReporteComparativoDTO "1" *-- "1..*" ComparativaCompetenciaDTO
+CuestionarioDTO_Bloque "1" *-- "1..*" CuestionarioDTO_ItemPregunta
+CuestionarioDTO_ItemPregunta "1" *-- "2..*" CuestionarioDTO_ItemOpcion
+
+' --- DAOs -> Entidades de Dominio ---
+CandidatoRepository ..> Candidato
+EvaluacionRepository ..> Evaluacion
+CuestionarioRepository ..> Cuestionario
+PreguntaRepository ..> Pregunta
+PuestoRepository ..> Puesto
+CompetenciaRepository ..> Competencia
+FactorRepository ..> Factor
+EmpresaRepository ..> Empresa
+ConsultorRepository ..> Consultor
+AuditoriaDAO ..> RegistroAuditoria
+
+' --- Auditoría y Dominio ---
+Empresa ..|> Auditable
+Puesto ..|> Auditable
+Competencia ..|> Auditable
+Factor ..|> Auditable
+Pregunta ..|> Auditable
+
+RegistroAuditoria "*" --> "1" Consultor : "realizado por"
+
+' --- Relaciones del Modelo de Dominio ---
+Empresa "1" *-- "0..*" Puesto
+Consultor "1" <-- "*" Evaluacion : "crea"
+Puesto "1" <-- "*" Evaluacion : "examina"
+
+Puesto "1" *-- "1..*" PuestoCompetencia
+PuestoCompetencia "*" --> "1" Competencia
+
+Competencia "1" *-- "1..*" Factor
+Factor "1" *-- "0..*" Pregunta
+Pregunta "1" *-- "2..*" Opcion
+
+Evaluacion "1" *-- "0..*" Cuestionario
+Candidato "1" <-- "*" Cuestionario : "pertenece a"
+
+Cuestionario "1" *-- "1..*" Bloque
+Bloque "1" *-- "1..*" ItemPregunta
+ItemPregunta "*" --> "1" Pregunta
+
+ItemPregunta "1" *-- "2..*" ItemOpcion
+ItemOpcion "*" --> "1" Opcion
+
+Cuestionario "1" *-- "0..*" PuntajeCompetencia
+PuntajeCompetencia "*" --> "1" Competencia
+PuntajeCompetencia "1" *-- "1..*" PuntajeFactor
+PuntajeFactor "*" --> "1" Factor
+
+@enduml

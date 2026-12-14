@@ -56,7 +56,8 @@ public interface PuestoRepository
     );
 
 
-    // Igual que la anterior, pero buscando por id.
+    // Recuperar un puesto junto con su empresa,
+    // sus características y las competencias asociadas.
 
     @Query("""
             SELECT DISTINCT p
@@ -68,6 +69,31 @@ public interface PuestoRepository
             """)
     Optional<Puesto> buscarPorIdConCompetencias(
             @Param("id") Long id
+    );
+
+
+    // Buscar puestos para orden de mérito (CU028) filtrando opcionalmente
+    // por empresa, nombre y código sin distinguir tildes ni mayúsculas.
+
+    @Query("""
+            SELECT p
+            FROM Puesto p
+            JOIN FETCH p.empresa e
+            WHERE (CAST(:idEmpresa AS Long) IS NULL OR e.id = :idEmpresa)
+            AND (CAST(:nombrePuesto AS String) IS NULL OR
+                 LOWER(FUNCTION('unaccent', p.nombre))
+                 LIKE LOWER(FUNCTION('unaccent',
+                 CONCAT('%', CAST(:nombrePuesto AS String), '%'))))
+            AND (CAST(:codigo AS String) IS NULL OR
+                 LOWER(FUNCTION('unaccent', p.codigo))
+                 LIKE LOWER(FUNCTION('unaccent',
+                 CONCAT('%', CAST(:codigo AS String), '%'))))
+            ORDER BY p.nombre ASC
+            """)
+    List<Puesto> buscarParaOrdenMerito(
+            @Param("idEmpresa") Long idEmpresa,
+            @Param("nombrePuesto") String nombrePuesto,
+            @Param("codigo") String codigo
     );
 
 }

@@ -270,3 +270,15 @@ El `seed.sql` carga datos para probar los caminos principales y los de error de 
 **Orden de mérito**
 
 Hay una evaluación cerrada de DEV01 y otra de ANA01, con cuestionarios completados con puntaje, uno incompleto y uno sin contestar.
+
+## 7. Diagramas UML (PlantUML)
+
+Los diagramas de Diseño de Sistemas se encuentran en la carpeta `diagramas/`:
+
+- `diagramas/diagrama_clases.puml` — Diagrama de clases por capas (Presentación, Servicios, DAOs, DTOs y Dominio)
+- `diagramas/diagrama_despliegue.puml` — Diagrama de despliegue (Next.js, Spring Boot, PostgreSQL y LDAP)
+- `diagramas/secuencia/CU020_gestionar_preguntas.puml` — Diagrama de secuencia CU 020
+- `diagramas/secuencia/CU021_dar_de_alta_pregunta.puml` — Diagrama de secuencia CU 021
+- `diagramas/secuencia/CU025_evaluar_candidatos.puml` — Diagrama de secuencia CU 025
+- `diagramas/secuencia/CU026_completar_cuestionario.puml` — Diagrama de secuencia CU 026
+- `diagramas/secuencia/CU028_emitir_orden_de_merito.puml` — Diagrama de secuencia CU 028
