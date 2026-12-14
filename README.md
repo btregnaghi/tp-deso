@@ -99,6 +99,7 @@ npm run dev
 | `http://localhost:3000/consultor` | Panel principal del consultor |
 | `http://localhost:3000/competencias` | CU013 Dar de alta competencia |
 | `http://localhost:3000/factores` | CU017 Dar de alta factor |
+| `http://localhost:3000/puestos` | CU009 Dar de alta puesto |
 | `http://localhost:3000/evaluaciones` | CU025 Evaluar candidatos |
 | `http://localhost:3000/preguntas` | CU020 Gestionar preguntas / CU023 Dar de baja pregunta |
 | `http://localhost:3000/opciones-respuesta` | CU024 Gestionar opciones de respuestas / CU029 Alta |
@@ -144,6 +145,30 @@ Ejemplo en PowerShell:
 ```powershell
 $body = @{ codigo = "COMP01-F03"; nombre = "STREAMS Y LAMBDAS"; descripcion = "API STREAM DE JAVA"; competenciaId = 1; nroOrden = 3 } | ConvertTo-Json
 Invoke-RestMethod -Uri "http://localhost:8080/api/factores" -Method Post -ContentType "application/json; charset=utf-8" -Body $body
+```
+
+### CU009 Dar de alta puesto
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/puestos/empresas` | Lista empresas disponibles ordenadas alfabéticamente |
+| GET | `/api/puestos/detalle` | Lista puestos registrados con empresa y competencias ponderadas |
+| POST | `/api/puestos` | Da de alta un puesto con sus competencias requeridas (0 a 10), normalizando literales a mayúsculas y validando unicidad de código y nombre. Devuelve 201. |
+
+Ejemplo en PowerShell:
+
+```powershell
+$body = @{
+    codigo = "ARQ01"
+    nombre = "ARQUITECTO DE SOFTWARE"
+    descripcion = "DISEÑO DE SISTEMAS DISTRIBUIDOS"
+    idEmpresa = 1
+    caracteristicas = @(
+        @{ idCompetencia = 1; ponderacionRequerida = 9 }
+        @{ idCompetencia = 4; ponderacionRequerida = 7 }
+    )
+} | ConvertTo-Json -Depth 4
+Invoke-RestMethod -Uri "http://localhost:8080/api/puestos" -Method Post -ContentType "application/json; charset=utf-8" -Body $body
 ```
 
 ### CU020 Gestionar preguntas
