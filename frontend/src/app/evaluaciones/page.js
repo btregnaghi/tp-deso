@@ -2,13 +2,121 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import VentanaModal from "../../components/VentanaModal";
 import CampoFormulario from "../../components/CampoFormulario";
 
 import styles from "./evaluaciones.module.css";
 
+function emitirAlertaAuditiva() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+            return;
+        }
+        const contexto = new AudioCtx();
+        const oscilador = contexto.createOscillator();
+        const ganancia = contexto.createGain();
+
+        oscilador.type = "sine";
+        oscilador.frequency.setValueAtTime(520, contexto.currentTime);
+        ganancia.gain.setValueAtTime(0.05, contexto.currentTime);
+        ganancia.gain.exponentialRampToValueAtTime(
+            0.001,
+            contexto.currentTime + 0.18
+        );
+
+        oscilador.connect(ganancia);
+        ganancia.connect(contexto.destination);
+
+        oscilador.start();
+        oscilador.stop(contexto.currentTime + 0.18);
+        oscilador.onended = () => {
+            contexto.close().catch(() => {});
+        };
+    } catch {
+        // Ignorar si el navegador bloquea la reproducción de audio.
+    }
+}
+
+function escaparXml(valor) {
+    return String(valor ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+}
+
+function construirNombreArchivoExcel(nombreFuncion) {
+    const ahora = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const marcaTiempo = `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}-${pad(ahora.getHours())}-${pad(ahora.getMinutes())}`;
+    const funcionLimpia = String(nombreFuncion || "Evaluacion")
+        .trim()
+        .replace(/[\\/:*?"<>|]/g, "-");
+    return `${marcaTiempo}-${funcionLimpia}.xls`;
+}
+
+function descargarExcelClaves(filas, nombreFuncion) {
+    const encabezados = [
+        "Apellido",
+        "Nombre",
+        "Tipo documento",
+        "Nro documento",
+        "Clave de ingreso"
+    ];
+
+    const construirCelda = (texto, estilo = "Default") =>
+        `<Cell ss:StyleID="${estilo}"><Data ss:Type="String">${escaparXml(texto)}</Data></Cell>`;
+
+    const filasXml = [
+        `<Row>${encabezados.map((col) => construirCelda(col, "Header")).join("")}</Row>`,
+        ...filas.map(
+            (c) =>
+                `<Row>` +
+                construirCelda(c.apellido) +
+                construirCelda(c.nombre) +
+                construirCelda(c.tipoDoc ?? "-") +
+                construirCelda(c.nroDoc ?? "-") +
+                construirCelda(c.claveIngreso ?? c.claveAcceso ?? "") +
+                `</Row>`
+        )
+    ].join("\n");
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal"/>
+  <Style ss:ID="Header">
+   <Font ss:Bold="1"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Claves Evaluacion">
+  <Table>
+   ${filasXml}
+  </Table>
+ </Worksheet>
+</Workbook>`;
+
+    const blob = new Blob(["\uFEFF" + xml], {
+        type: "application/vnd.ms-excel;charset=utf-8;"
+    });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = construirNombreArchivoExcel(nombreFuncion);
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export default function EvaluacionesPage() {
+    const router = useRouter();
 
     // ==========================================
     // CRITERIOS DE BÚSQUEDA
@@ -81,21 +189,44 @@ export default function EvaluacionesPage() {
     const [candidatosConClaves, setCandidatosConClaves] =
         useState([]);
 
+    const [validandoCompetencias, setValidandoCompetencias] =
+        useState(false);
+
+    const [puestoValidado, setPuestoValidado] =
+        useState(false);
+
+    const [finalizando, setFinalizando] =
+        useState(false);
+
+    const [evaluacionFinalizada, setEvaluacionFinalizada] =
+        useState(false);
+
+    const [ventanaConfirmacionExcel, setVentanaConfirmacionExcel] =
+        useState(false);
+
     // ==========================================
     // VENTANAS DE MENSAJES
     // ==========================================
 
     const [ventana, setVentana] = useState(null);
 
-    function mostrarMensaje(mensaje, tipo = "error") {
+    function mostrarMensaje(mensaje, tipo = "error", volverAlConsultor = false) {
+        if (tipo === "error") {
+            emitirAlertaAuditiva();
+        }
         setVentana({
             tipo,
-            mensaje
+            mensaje,
+            volverAlConsultor
         });
     }
 
     function cerrarMensaje() {
+        const debeVolver = Boolean(ventana?.volverAlConsultor);
         setVentana(null);
+        if (debeVolver) {
+            router.push("/consultor");
+        }
     }
 
     // ==========================================
@@ -538,6 +669,8 @@ export default function EvaluacionesPage() {
             setCodigoPuesto("");
             setDetallePuesto(null);
             setCandidatosConClaves([]);
+            setPuestoValidado(false);
+            setEvaluacionFinalizada(false);
 
             // Avanzar hacia la segunda pantalla.
 
@@ -579,6 +712,7 @@ export default function EvaluacionesPage() {
         // Invalidar cualquier preparación anterior.
 
         setCandidatosConClaves([]);
+        setPuestoValidado(false);
 
         // Si no se seleccionó ningún puesto,
         // no es necesario consultar el backend.
@@ -652,18 +786,37 @@ export default function EvaluacionesPage() {
     }
 
     // ==========================================
-    // VALIDACIÓN DE LA FUNCIÓN LABORAL
+    // VALIDACIÓN DE LA FUNCIÓN LABORAL (PASOS 9 A 11)
     // ==========================================
 
-    function validarPuesto() {
+    async function validarPuesto() {
 
-        if (cargandoDetallePuesto) {
+        if (
+            cargandoDetallePuesto ||
+            validandoCompetencias ||
+            finalizando ||
+            evaluacionFinalizada
+        ) {
             return;
         }
 
-        // Verificar que se haya seleccionado una función.
+        // Paso 10.A: verificar que se haya seleccionado una función.
 
         if (!codigoPuesto || !detallePuesto) {
+
+            mostrarMensaje(
+                "¡Seleccionar función laboral!",
+                "error"
+            );
+
+            return;
+        }
+
+        const puestoSeleccionado = puestos.find(
+            (item) => item.codigo === codigoPuesto
+        );
+
+        if (!puestoSeleccionado) {
 
             mostrarMensaje(
                 "¡Seleccionar función laboral!",
@@ -685,18 +838,190 @@ export default function EvaluacionesPage() {
             return;
         }
 
-        // ==========================================
-        // IMPLEMENTACIÓN PENDIENTE
-        // ==========================================
+        setValidandoCompetencias(true);
 
-        // En la siguiente etapa consultaremos al backend
-        // para verificar las competencias evaluables
-        // y preparar las claves de ingreso.
+        try {
 
-        mostrarMensaje(
-            "La validación de competencias y la generación de claves todavía no se encuentran implementadas.",
-            "advertencia"
+            const respuesta = await fetch(
+                `/api/evaluaciones/competencias-validas?idPuesto=${encodeURIComponent(puestoSeleccionado.id)}`,
+                {
+                    cache: "no-store"
+                }
+            );
+
+            if (!respuesta.ok) {
+
+                const error = await respuesta
+                    .json()
+                    .catch(() => ({}));
+
+                throw new Error(
+                    error.mensaje ||
+                    "No se pudieron validar las competencias de la función laboral."
+                );
+            }
+
+            const competenciasNoEvaluables = await respuesta.json();
+
+            if (!Array.isArray(competenciasNoEvaluables)) {
+
+                throw new Error(
+                    "La respuesta de validación de competencias no es válida."
+                );
+            }
+
+            // Paso 9.A: si alguna competencia no es evaluable, avisar y finalizar al aceptar.
+
+            if (competenciasNoEvaluables.length > 0) {
+
+                const nombres = competenciasNoEvaluables
+                    .map((comp) => comp.nombre)
+                    .join(", ");
+
+                setPuestoValidado(false);
+                setCandidatosConClaves([]);
+
+                mostrarMensaje(
+                    `Las siguientes competencias de la función seleccionada no cumplen las condiciones para ser evaluadas: ${nombres}.`,
+                    "error",
+                    true
+                );
+
+                return;
+            }
+
+            // Paso 11: presentar candidatos a evaluar y habilitar Finalizar.
+
+            setPuestoValidado(true);
+            setCandidatosConClaves(
+                candidatosAEvaluar.map((candidato) => ({
+                    id: candidato.id,
+                    apellido: candidato.apellido,
+                    nombre: candidato.nombre,
+                    tipoDoc: candidato.tipoDoc || "-",
+                    nroDoc: candidato.nroDoc ?? "-",
+                    claveIngreso: "Pendiente al finalizar"
+                }))
+            );
+
+        } catch (error) {
+
+            setPuestoValidado(false);
+            mostrarMensaje(
+                error.message ||
+                "Ocurrió un error al validar la función laboral.",
+                "error"
+            );
+
+        } finally {
+
+            setValidandoCompetencias(false);
+
+        }
+    }
+
+    // ==========================================
+    // FINALIZACIÓN Y GENERACIÓN DE CLAVES (PASOS 12 A 18)
+    // ==========================================
+
+    async function finalizarEvaluacion() {
+
+        if (!puestoValidado || finalizando || evaluacionFinalizada) {
+            return;
+        }
+
+        const puestoSeleccionado = puestos.find(
+            (item) => item.codigo === codigoPuesto
         );
+
+        if (!puestoSeleccionado) {
+
+            mostrarMensaje(
+                "¡Seleccionar función laboral!",
+                "error"
+            );
+
+            return;
+        }
+
+        setFinalizando(true);
+
+        try {
+
+            const respuesta = await fetch("/api/evaluaciones", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    idPuesto: puestoSeleccionado.id,
+                    idsCandidatos: candidatosAEvaluar.map((c) => c.id)
+                }),
+                cache: "no-store"
+            });
+
+            if (!respuesta.ok) {
+
+                const error = await respuesta
+                    .json()
+                    .catch(() => ({}));
+
+                throw new Error(
+                    error.mensaje ||
+                    "No se pudo generar la evaluación."
+                );
+            }
+
+            const clavesGeneradas = await respuesta.json();
+
+            if (!Array.isArray(clavesGeneradas)) {
+
+                throw new Error(
+                    "La respuesta de evaluación generada no es válida."
+                );
+            }
+
+            setCandidatosConClaves(
+                clavesGeneradas.map((item, indice) => ({
+                    id: item.id ?? `${item.nroCandidato}-${indice}`,
+                    apellido: item.apellido,
+                    nombre: item.nombre,
+                    tipoDoc: item.tipoDoc || "-",
+                    nroDoc: item.nroDoc ?? item.nroCandidato ?? "-",
+                    claveIngreso: item.claveAcceso ?? item.claveIngreso ?? "-"
+                }))
+            );
+
+            setEvaluacionFinalizada(true);
+            setVentanaConfirmacionExcel(true);
+
+        } catch (error) {
+
+            mostrarMensaje(
+                error.message ||
+                "Ocurrió un error al guardar la evaluación.",
+                "error"
+            );
+
+        } finally {
+
+            setFinalizando(false);
+
+        }
+    }
+
+    function finalizarYVolverConsultor() {
+        setVentanaConfirmacionExcel(false);
+        router.push("/consultor");
+    }
+
+    function exportarExcelYFinalizar() {
+        const nombreFuncion = detallePuesto?.nombre || codigoPuesto || "Evaluacion";
+        descargarExcelClaves(candidatosConClaves, nombreFuncion);
+        setVentanaConfirmacionExcel(false);
+        setTimeout(() => {
+            router.push("/consultor");
+        }, 150);
     }
 
     // ==========================================
@@ -720,7 +1045,11 @@ export default function EvaluacionesPage() {
 
                     <Link href="/consultor">Inicio</Link>
 
+                    <Link href="/puestos">Puestos</Link>
+
                     <Link href="/competencias">Competencias</Link>
+
+                    <Link href="/factores">Factores</Link>
 
                     <Link href="/preguntas">
                         Preguntas
@@ -1122,7 +1451,12 @@ export default function EvaluacionesPage() {
                                 etiqueta: puesto.nombre
                             }))}
                             onChange={seleccionarPuesto}
-                            deshabilitado={cargandoDetallePuesto}
+                            deshabilitado={
+                                cargandoDetallePuesto ||
+                                validandoCompetencias ||
+                                finalizando ||
+                                evaluacionFinalizada
+                            }
                         />
 
                         <CampoFormulario
@@ -1220,9 +1554,14 @@ export default function EvaluacionesPage() {
                         <button
                             type="button"
                             onClick={validarPuesto}
-                            disabled={cargandoDetallePuesto}
+                            disabled={
+                                cargandoDetallePuesto ||
+                                validandoCompetencias ||
+                                finalizando ||
+                                evaluacionFinalizada
+                            }
                         >
-                            Siguiente
+                            {validandoCompetencias ? "Validando..." : "Siguiente"}
                         </button>
 
                     </div>
@@ -1300,9 +1639,14 @@ export default function EvaluacionesPage() {
 
                         <button
                             type="button"
-                            disabled
+                            onClick={finalizarEvaluacion}
+                            disabled={
+                                !puestoValidado ||
+                                finalizando ||
+                                evaluacionFinalizada
+                            }
                         >
-                            Finalizar
+                            {finalizando ? "Guardando..." : "Finalizar"}
                         </button>
 
                     </div>
@@ -1318,6 +1662,26 @@ export default function EvaluacionesPage() {
                 tipo={ventana?.tipo}
                 mensaje={ventana?.mensaje}
                 onCerrar={cerrarMensaje}
+            />
+
+            {/* CONFIRMACIÓN DE EXPORTACIÓN EXCEL (CU025 - PASOS 13 A 18) */}
+
+            <VentanaModal
+                abierta={ventanaConfirmacionExcel}
+                tipo="exito"
+                mensaje="La evaluación se ha registrado correctamente y se generaron las claves de ingreso. ¿Desea exportar la lista de candidatos con sus claves a un archivo Excel?"
+                onCerrar={finalizarYVolverConsultor}
+                botones={[
+                    {
+                        texto: "SI",
+                        onClick: exportarExcelYFinalizar,
+                        principal: true
+                    },
+                    {
+                        texto: "NO",
+                        onClick: finalizarYVolverConsultor
+                    }
+                ]}
             />
 
         </main>

@@ -108,14 +108,7 @@ public class EvaluacionService {
         Puesto puesto = puestoRepository.buscarPorIdConCompetencias(idPuesto)
                 .orElseThrow(() -> new NoSuchElementException("No existe un puesto con ese Id"));
 
-        // Set para que cada contains() sea inmediato
-        Set<Long> idsValidos = new HashSet<>(competenciaRepository.buscarIdsCompetenciasValidas());
-
-        return puesto.getCaracteristicas().stream()
-                .map(caracteristica -> caracteristica.getCompetencia())
-                .filter(competencia -> !idsValidos.contains(competencia.getId()))
-                .map(competencia -> new CompetenciaDTO(competencia.getId(), competencia.getNombre()))
-                .toList();
+        return obtenerCompetenciasNoEvaluables(puesto);
 
     }
 
@@ -148,8 +141,22 @@ public class EvaluacionService {
             throw new IllegalArgumentException("Debe seleccionar uno o más candidatos");
         }
 
-        Puesto puesto = puestoRepository.findById(idPuesto)
+        Puesto puesto = puestoRepository.buscarPorIdConCompetencias(idPuesto)
                 .orElseThrow(() -> new NoSuchElementException("No existe un puesto con ese Id"));
+
+        if (puesto.getCaracteristicas() == null || puesto.getCaracteristicas().isEmpty()) {
+            throw new IllegalStateException("La función laboral seleccionada no posee competencias asociadas.");
+        }
+
+        List<CompetenciaDTO> noEvaluables = obtenerCompetenciasNoEvaluables(puesto);
+        if (!noEvaluables.isEmpty()) {
+            String nombres = noEvaluables.stream()
+                    .map(CompetenciaDTO::getNombre)
+                    .collect(Collectors.joining(", "));
+            throw new IllegalStateException(
+                    "Las siguientes competencias no cumplen las condiciones para ser evaluadas: " + nombres
+            );
+        }
 
         // Sin repetidos, para que la comparación de tamaños sea correcta
         List<Long> idsUnicos = idsCandidatos.stream().distinct().toList();
@@ -193,13 +200,30 @@ public class EvaluacionService {
         evaluacionRepository.save(evaluacion);
 
         return evaluacion.getCuestionarios().stream()
-            .map(cuestionario -> new ClaveEvaluacionCandidatoDTO(
-                cuestionario.getCandidato().getNroCandidato(),
-                cuestionario.getCandidato().getNombre(),
-                cuestionario.getCandidato().getApellido(),
-                cuestionario.getClaveIngreso()))
+            .map(cuestionario -> {
+                Candidato candidato = cuestionario.getCandidato();
+                return new ClaveEvaluacionCandidatoDTO(
+                        candidato.getId(),
+                        candidato.getNroCandidato(),
+                        candidato.getNombre(),
+                        candidato.getApellido(),
+                        candidato.getTipoDoc(),
+                        candidato.getNroDoc(),
+                        cuestionario.getClaveIngreso()
+                );
+            })
             .toList();
 
+    }
+
+    private List<CompetenciaDTO> obtenerCompetenciasNoEvaluables(Puesto puesto) {
+        Set<Long> idsValidos = new HashSet<>(competenciaRepository.buscarIdsCompetenciasValidas());
+
+        return puesto.getCaracteristicas().stream()
+                .map(CaracteristicaPuesto::getCompetencia)
+                .filter(competencia -> !idsValidos.contains(competencia.getId()))
+                .map(competencia -> new CompetenciaDTO(competencia.getId(), competencia.getNombre()))
+                .toList();
     }
 
     private List<Pregunta> seleccionarPreguntasParaPuesto(Puesto puesto){
@@ -207,17 +231,23 @@ public class EvaluacionService {
 
         for (CaracteristicaPuesto caracteristica : puesto.getCaracteristicas()) {
             Competencia competencia = caracteristica.getCompetencia();
-            
-            for(Factor factor : factorRepository.findByCompetenciaIdAndFechaBajaIsNull(competencia.getId())){
+            boolean competenciaConFactorValido = false;
+
+            for (Factor factor : factorRepository.findByCompetenciaIdAndFechaBajaIsNull(competencia.getId())) {
                 List<Pregunta> preguntas = new ArrayList<>(preguntaRepository.buscarActivasPorFactor(factor.getId()));
-                
+
                 if (preguntas.size() < PREGUNTAS_POR_FACTOR) {
-                    throw new IllegalStateException("El factor " + factor.getNombre()
-                            + " no tiene al menos " + PREGUNTAS_POR_FACTOR + " preguntas activas");
+                    continue;
                 }
-                
+
+                competenciaConFactorValido = true;
                 Collections.shuffle(preguntas);
                 listaPreguntas.addAll(preguntas.subList(0, PREGUNTAS_POR_FACTOR));
+            }
+
+            if (!competenciaConFactorValido) {
+                throw new IllegalStateException("La competencia " + competencia.getNombre()
+                        + " no posee factores activos con al menos " + PREGUNTAS_POR_FACTOR + " preguntas activas");
             }
         }
 
