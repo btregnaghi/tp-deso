@@ -1,0 +1,70 @@
+/* ==========================================
+   PREGUNTA
+   ========================================== */
+
+.pregunta {
+    margin-bottom: 16px;
+    padding: 18px;
+    background-color: #f8f9fb;
+    border: 1px solid #e2e6ec;
+    border-radius: 3px;
+}
+
+/* float + width: el legend queda adentro de la tarjeta y no sobre el borde */
+.texto {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 4px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #222222;
+}
+
+.ayuda {
+    clear: both;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #666666;
+}
+
+
+/* ==========================================
+   OPCIONES
+   ========================================== */
+
+.opciones {
+    clear: both;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 8px;
+}
+
+.opcion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.opcion:hover {
+    background-color: #eef2f7;
+}
+
+.opcion:has(input:checked) {
+    background-color: #e1eaf5;
+    border-color: #b9cde3;
+    color: #174675;
+}
+
+.opcion input {
+    width: 16px;
+    height: 16px;
+    accent-color: #174675;
+    cursor: pointer;
+}

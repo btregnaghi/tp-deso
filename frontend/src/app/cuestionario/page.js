@@ -79,10 +79,12 @@ export default function CuestionarioCandidatoPage() {
                             </div>
                         </dl>
 
-                        <div className={styles.aviso}>
-                            El caso de uso <strong>CU026 – Completar cuestionario</strong>{" "}
-                            se integrará en esta vista para responder las preguntas por bloques.
-                        </div>
+                        <Link
+                            href={`/cuestionario/${sesion.cuestionarioId}`}
+                            className={styles.botonPrimario}
+                        >
+                            Completar cuestionario
+                        </Link>
 
                         <div className={styles.acciones}>
                             <button
