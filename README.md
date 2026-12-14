@@ -102,6 +102,7 @@ npm run dev
 | `http://localhost:3000/factores` | CU017 Dar de alta factor |
 | `http://localhost:3000/puestos` | CU009 Dar de alta puesto |
 | `http://localhost:3000/evaluaciones` | CU025 Evaluar candidatos |
+| `http://localhost:3000/cuestionario/{id}` | CU026 Completar cuestionario (se entra desde el login del candidato, botón "Completar cuestionario") |
 | `http://localhost:3000/preguntas` | CU020 Gestionar preguntas / CU023 Dar de baja pregunta |
 | `http://localhost:3000/opciones-respuesta` | CU024 Gestionar opciones de respuestas / CU029 Alta |
 
@@ -223,6 +224,29 @@ Para probar los `POST` desde PowerShell hay que usar `curl.exe` (en PowerShell `
 curl.exe -X POST localhost:8080/api/evaluaciones -H "Content-Type: application/json" -d '{\"idPuesto\":1,\"idsCandidatos\":[13,14]}'
 ```
 
+### CU026 Completar cuestionario
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/cuestionarios/{id}/iniciar` | Inicia o retoma el cuestionario y registra el acceso (máximo 3). Devuelve `totalBloques`, `bloqueActual` (primer bloque sin responder), `duracionEnMinutos`, `estado` y `fechaInicio`. Si el tiempo o la vigencia vencieron, lo cierra y devuelve 409. |
+| GET | `/api/cuestionarios/{id}/bloques/{numeroBloque}` | Preguntas del bloque con sus opciones en orden de visualización. Cada opción indica si ya fue elegida (`estaRespondida`). |
+| POST | `/api/cuestionarios/{id}/bloques/{numeroBloque}/responder` | Guarda las respuestas del bloque. Body: `{ idItemPregunta: [idsItemOpcion] }`, por ejemplo `{"17":[57],"18":[61]}`. Al responder el último bloque el cuestionario pasa a COMPLETADO y el puntaje se calcula en segundo plano. Devuelve 200 sin body. |
+| POST | `/api/cuestionarios/{id}/expirar` | Cierra el cuestionario como INCOMPLETO cuando se agota el tiempo (lo llama el temporizador del front). |
+
+Para probarlo de punta a punta:
+
+1. Crear una evaluación para un candidato libre desde `http://localhost:3000/evaluaciones` (CU025) y anotar su clave. Los cuestionarios del seed no tienen preguntas sorteadas, así que hay que usar uno creado por el CU025.
+2. Ingresar en `http://localhost:3000/login/candidato` con el documento del candidato y esa clave.
+3. Tocar "Completar cuestionario" y después "Comenzar".
+
+La duración se configura en `evaluacion.duracion-en-minutos` (`application.properties`); para probar el cierre por tiempo se puede bajar a 1 y reiniciar el backend.
+
+Ejemplo de respuesta de un bloque desde PowerShell:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/cuestionarios/1/bloques/1/responder -ContentType "application/json" -Body '{"17":[57],"18":[61]}'
+```
+
 ## 6. Datos de prueba
 
 El `seed.sql` carga datos para probar los caminos principales y los de error de cada caso de uso.
@@ -266,6 +290,8 @@ El `seed.sql` carga datos para probar los caminos principales y los de error de 
 | Silva, Ana | PP 7812345 | `Hx7kPq2m` | Activo |
 | Díaz, Federico | LE 12345678 | `Tz4wRb9n` | Activo |
 | Acosta, Bruno | DNI 42999000 | `Mv3sJd8e` | En proceso |
+
+Sirven para probar el login (CU001). Para completar un cuestionario (CU026) hay que crear uno nuevo con el CU025: ver la sección del CU026.
 
 **Orden de mérito**
 
