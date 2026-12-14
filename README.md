@@ -201,11 +201,50 @@ Invoke-RestMethod -Uri "http://localhost:8080/api/puestos" -Method Post -Content
 | GET | `/api/competencias` | Competencias activas (para el filtro) |
 | GET | `/api/factores` | Factores activos (para el filtro) |
 
+### CU021 Dar de alta pregunta
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/opciones-respuesta` | Conjuntos de respuestas disponibles (para elegir las opciones de la pregunta) |
+| POST | `/api/preguntas` | Da de alta una pregunta. Las opciones tienen que coincidir en texto y orden con las alternativas del conjunto elegido, y las ponderaciones tienen que sumar 10. Devuelve 201. |
+
+Ejemplo con el conjunto 1 (Verdadero o falso) y el factor 3 (Lenguaje SQL) de la competencia 2:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/preguntas -ContentType "application/json; charset=utf-8" -Body '{"competenciaId":2,"factorId":3,"nombre":"SQL-VF-01","texto":"Un LEFT JOIN devuelve todas las filas de la tabla izquierda.","descripcion":"","tipo":"OPCION_SIMPLE","opcionRespuestaId":1,"opciones":[{"ordenVisualizacion":1,"texto":"Verdadero","ponderacion":10},{"ordenVisualizacion":2,"texto":"Falso","ponderacion":0}]}'
+```
+
+`tipo` acepta `OPCION_SIMPLE` u `OPCION_MULTIPLE`.
+
+### CU022 Modificar pregunta
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/preguntas/{id}` | Datos actuales de la pregunta, para cargar el formulario |
+| PUT | `/api/preguntas/{id}` | Modifica la pregunta. Body igual al del alta, sin `competenciaId` ni `factorId` (no se pueden cambiar). Mismas validaciones que el alta. Devuelve 200 con la pregunta modificada. |
+
 ### CU023 Dar de baja pregunta
 
 | Método | Endpoint | Descripción |
 |---|---|---|
 | DELETE | `/api/preguntas/{id}` | Baja lógica de la pregunta y registro de auditoría. Devuelve 204. |
+
+### CU024 Gestionar opciones de respuestas
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/opciones-respuesta?nombre=` | Busca conjuntos de respuestas con sus alternativas. El filtro es opcional. |
+| GET | `/api/opciones-respuesta/{id}` | Detalle de un conjunto de respuestas |
+
+### CU029 Dar de alta opción de respuesta
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/opciones-respuesta` | Da de alta un conjunto de respuestas con sus alternativas. Devuelve 201. |
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/opciones-respuesta -ContentType "application/json; charset=utf-8" -Body '{"nombre":"ACUERDO","descripcion":"Escala de acuerdo de tres alternativas","alternativas":[{"ordenVisualizacion":1,"descripcion":"De acuerdo"},{"ordenVisualizacion":2,"descripcion":"Neutral"},{"ordenVisualizacion":3,"descripcion":"En desacuerdo"}]}'
+```
 
 ### CU025 Evaluar candidatos
 
@@ -241,10 +280,25 @@ Para probarlo de punta a punta:
 
 La duración se configura en `evaluacion.duracion-en-minutos` (`application.properties`); para probar el cierre por tiempo se puede bajar a 1 y reiniciar el backend.
 
-Ejemplo de respuesta de un bloque desde PowerShell:
+Ejemplo de respuesta de un bloque desde PowerShell (los ids salen del GET del bloque):
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/cuestionarios/1/bloques/1/responder -ContentType "application/json" -Body '{"17":[57],"18":[61]}'
+Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/cuestionarios/{id}/bloques/1/responder -ContentType "application/json" -Body '{"17":[57],"18":[61]}'
+```
+
+### CU028 Emitir orden de mérito
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/empresas` | Empresas (para el filtro) |
+| GET | `/api/orden-merito/puestos?idEmpresa=&nombrePuesto=&codigo=` | Busca puestos para emitir el orden de mérito. Filtros opcionales. |
+| GET | `/api/orden-merito/puestos/{idPuesto}/evaluaciones` | Evaluaciones del puesto, para elegir una |
+| GET | `/api/orden-merito/puestos/{idPuesto}?idEvaluacion=&consultor=` | Orden de mérito del puesto: candidatos aprobados y no aprobados, ordenados por puntaje. Sin `idEvaluacion` toma todos los cuestionarios del puesto. Si no hay cuestionarios completados devuelve 409. |
+
+Con el seed, los puestos DEV01 y ANA01 tienen evaluaciones cerradas con puntaje:
+
+```powershell
+Invoke-RestMethod http://localhost:8080/api/orden-merito/puestos/1
 ```
 
 ## 6. Datos de prueba
@@ -297,7 +351,21 @@ Sirven para probar el login (CU001). Para completar un cuestionario (CU026) hay 
 
 Hay una evaluación cerrada de DEV01 y otra de ANA01, con cuestionarios completados con puntaje, uno incompleto y uno sin contestar.
 
-## 7. Diagramas UML (PlantUML)
+## 7. Patrones de diseño
+
+Las rutas son relativas a `api/src/main/java/ar/edu/utn/frsf4/api/`.
+
+| Patrón | Tipo | Dónde | Para qué |
+|---|---|---|---|
+| Strategy | Comportamiento | `service/auth/EstrategiaAutenticacion` y sus implementaciones `EstrategiaAutenticacionConsultor` y `EstrategiaAutenticacionCandidato`; `AutenticacionService` elige la estrategia según el tipo de acceso | CU001: autenticar consultor y candidato con reglas distintas detrás del mismo endpoint |
+| Adapter | Estructural | `service/auth/LdapOrganizacionAdapter` implementa `ProveedorIdentidadLdap` | CU001: simula el directorio LDAP de la organización sobre la tabla `usuario_consultor` |
+| Template Method | Comportamiento | `service/importacion/ImportadorArchivoTemplate` (flujo fijo: validar archivo, parsear, validar registros, procesar) y `service/ImportacionCandidatoService` (pasos concretos) | CU006: importar candidatos desde CSV |
+| Observer | Comportamiento | `event/CuestionarioCompletadoEvent`, publicado por `CuestionarioService` y escuchado por `PuntajeAsyncService` (`@TransactionalEventListener` + `@Async`) | CU026: calcular el puntaje en segundo plano cuando se completa el cuestionario |
+| Builder | Creacional | `model/builder/PuestoBuilder`, usado por `PuestoService` | CU009: construir el puesto con sus competencias y ponderaciones |
+
+Además, el acceso a datos usa el patrón DAO: los repositorios de `repository/` (Spring Data JPA).
+
+## 8. Diagramas UML (PlantUML)
 
 Los diagramas de Diseño de Sistemas se encuentran en la carpeta `diagramas/`:
 
