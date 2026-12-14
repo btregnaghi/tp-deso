@@ -1,5 +1,6 @@
 package ar.edu.utn.frsf4.api.model;
 
+import ar.edu.utn.frsf4.api.model.builder.PuestoBuilder;
 import jakarta.persistence.*;
 
 import lombok.Getter;
@@ -33,6 +34,8 @@ public class Puesto {
 
     @OneToMany(
         mappedBy = "puesto",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true,
         fetch = FetchType.LAZY
     )
     private List<CaracteristicaPuesto> caracteristicas = new ArrayList<>();
@@ -48,6 +51,24 @@ public class Puesto {
         this.descripcion = descripcion;
         this.empresa = empresa;
 
+    }
+
+    /**
+     * Inicia la construcción fluida de un {@link Puesto} mediante el patrón Builder.
+     */
+    public static PuestoBuilder builder() {
+        return new PuestoBuilder();
+    }
+
+    /**
+     * Asocia una característica asegurando la relación bidireccional con el puesto.
+     */
+    public void agregarCaracteristica(CaracteristicaPuesto caracteristica) {
+        if (caracteristica == null) {
+            return;
+        }
+        caracteristica.setPuesto(this);
+        this.caracteristicas.add(caracteristica);
     }
 
 }

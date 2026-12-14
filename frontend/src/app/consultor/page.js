@@ -140,7 +140,7 @@ const gruposModulos = [
                 titulo: "Dar de alta puesto",
                 descripcion: "Registre puestos de trabajo y sus requerimientos.",
                 icono: "puestos",
-                ruta: null
+                ruta: "/puestos"
             },
 
             {
