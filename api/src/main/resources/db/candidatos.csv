@@ -1,0 +1,5 @@
+Nro candidato;Apellido;Nombre;Nro documento;Tipo documento;Fecha de nacimiento;Genero;Nacionalidad;Email;Escolaridad;Eliminado
+1001;Gómez;María;38111222;DNI;1994-03-12;M;Argentina;maria.gomez@empresa.com;UNIVERSITARIO_COMPLETO;False
+1008;López;Martín;34888999;DNI;1989-04-14;H;Argentina;martin.lopez@mail.com;UNIVERSITARIO_COMPLETO;True
+1017;Ibáñez;Carolina;43111555;DNI;2001-09-17;M;Argentina;carolina.ibanez@mail.com;UNIVERSITARIO_INCOMPLETO;False
+1018;Moreno;Gabriel;37222666;DNI;1993-02-04;H;Chilena;;SECUNDARIO_COMPLETO;False

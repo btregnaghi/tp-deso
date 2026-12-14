@@ -1,0 +1,240 @@
+
+/* ==========================================
+   ESTILOS GENERALES
+   ========================================== */
+
+.pagina {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100vh;
+
+    background-color: #ffffff;
+    color: #222222;
+    color-scheme: light;
+
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* ==========================================
+   CONTENIDO PRINCIPAL
+   ========================================== */
+
+.contenido {
+    flex: 1;
+
+    width: 85%;
+    max-width: 1200px;
+
+    margin: 60px auto;
+}
+
+
+/* ==========================================
+   PRESENTACIÓN DEL SISTEMA
+   ========================================== */
+
+.presentacion {
+    text-align: center;
+
+    margin-bottom: 45px;
+}
+
+.presentacion h1 {
+    font-size: 30px;
+    font-weight: normal;
+
+    margin-bottom: 15px;
+}
+
+.presentacion p {
+    color: #555555;
+
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.presentacion .indicacion {
+    margin-top: 20px;
+
+    font-size: 15px;
+}
+
+
+/* ==========================================
+   PERFILES DE ACCESO
+   ========================================== */
+
+.perfiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 35px;
+
+    max-width: 850px;
+
+    margin: 0 auto;
+}
+
+
+/* ==========================================
+   TARJETAS DE ACCESO
+   ========================================== */
+
+.tarjeta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 20px;
+
+    padding: 35px 30px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #bbbbbb;
+    border-radius: 3px;
+
+    text-align: center;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.tarjeta:hover {
+    border-color: #174675;
+
+    box-shadow: 0 3px 12px rgba(23, 70, 117, 0.08);
+}
+
+.tarjeta h2 {
+    color: #174675;
+
+    font-size: 24px;
+    font-weight: normal;
+}
+
+.tarjeta p {
+    flex: 1;
+
+    color: #555555;
+
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   ICONOS DE LOS PERFILES
+   ========================================== */
+
+.icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 85px;
+    height: 85px;
+
+    background-color: #e1eaf5;
+    color: #174675;
+
+    border-radius: 50%;
+}
+
+
+/* ==========================================
+   BOTONES DE ACCESO
+   ========================================== */
+
+.boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 220px;
+    min-height: 36px;
+
+    margin-top: 10px;
+    padding: 7px 20px;
+
+    background-color: #e5e5e5;
+    color: #222222;
+
+    border: 1px solid #aaaaaa;
+    border-radius: 3px;
+
+    font-size: 16px;
+    font-family: inherit;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+.boton:hover {
+    background-color: #d0d0d0;
+}
+
+.boton:focus-visible {
+    outline: 2px solid #174675;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   PIE DE PÁGINA
+   ========================================== */
+
+.piePagina {
+    padding: 20px 8%;
+
+    border-top: 1px solid #eeeeee;
+
+    color: #777777;
+
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   DISEÑO RESPONSIVO
+   ========================================== */
+
+@media (max-width: 700px) {
+
+    .contenido {
+        margin: 35px auto;
+    }
+
+    .presentacion {
+        margin-bottom: 30px;
+    }
+
+    .presentacion h1 {
+        font-size: 26px;
+    }
+
+    .perfiles {
+        grid-template-columns: 1fr;
+
+        gap: 20px;
+
+        max-width: 420px;
+    }
+
+    .tarjeta {
+        padding: 25px 20px;
+    }
+
+    .boton {
+        max-width: 100%;
+    }
+
+}
