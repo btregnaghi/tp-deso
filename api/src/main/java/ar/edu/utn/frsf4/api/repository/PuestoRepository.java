@@ -14,6 +14,20 @@ import java.util.Optional;
 public interface PuestoRepository
         extends JpaRepository<Puesto, Long> {
 
+    boolean existsByCodigoIgnoreCase(String codigo);
+
+    boolean existsByNombreIgnoreCase(String nombre);
+
+    @Query("""
+            SELECT DISTINCT p
+            FROM Puesto p
+            JOIN FETCH p.empresa
+            LEFT JOIN FETCH p.caracteristicas cp
+            LEFT JOIN FETCH cp.competencia
+            ORDER BY p.nombre ASC
+            """)
+    List<Puesto> buscarTodosConEmpresaYCompetencias();
+
     // Recuperar los puestos junto con sus empresas,
     // ordenados alfabéticamente por nombre.
 

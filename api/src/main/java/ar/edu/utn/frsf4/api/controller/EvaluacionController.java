@@ -15,9 +15,10 @@ import ar.edu.utn.frsf4.api.dto.ClaveEvaluacionCandidatoDTO;
 import ar.edu.utn.frsf4.api.dto.CompetenciaDTO;
 import ar.edu.utn.frsf4.api.dto.CrearEvaluacionDTO;
 import ar.edu.utn.frsf4.api.service.EvaluacionService;
+import jakarta.validation.Valid;
 
-@RestController 
-@RequestMapping("/api/evaluaciones") 
+@RestController
+@RequestMapping("/api/evaluaciones")
 public class EvaluacionController {
 
     private final EvaluacionService evaluacionService;
@@ -35,7 +36,7 @@ public class EvaluacionController {
 
     @PostMapping
     public ResponseEntity<List<ClaveEvaluacionCandidatoDTO>> crearEvaluacion(
-            @RequestBody CrearEvaluacionDTO solicitud){
+            @Valid @RequestBody CrearEvaluacionDTO solicitud){
 
         List<ClaveEvaluacionCandidatoDTO> claves = evaluacionService.crearEvaluacion(solicitud.getIdPuesto(), solicitud.getIdsCandidatos());
         
