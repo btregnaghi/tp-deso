@@ -8,6 +8,8 @@ import VentanaModal from "../../../components/VentanaModal";
 import PreguntaCuestionario from "../../../components/PreguntaCuestionario";
 import Temporizador from "../../../components/Temporizador";
 
+import styles from "./completar.module.css";
+
 // CU026: Completar cuestionario
 export default function CompletarCuestionario() {
 
@@ -18,6 +20,7 @@ export default function CompletarCuestionario() {
     const [bloque, setBloque] = useState(null);             // respuesta del GET del bloque
     const [respuestas, setRespuestas] = useState({});       // { idPregunta: [idsOpcion] }, mismo formato que el POST
     const [finalizado, setFinalizado] = useState(false);
+    const [agotado, setAgotado] = useState(false);          // se cerró por tiempo
     const [error, setError] = useState("");                 // errores del back
     const [aviso, setAviso] = useState("");                 // advertencias de validación
 
@@ -90,47 +93,87 @@ export default function CompletarCuestionario() {
         await fetch(`/api/cuestionarios/${idCuestionario}/expirar`, { method: "POST" });
 
         setBloque(null);
+        setAgotado(true);
         setAviso("¡Se acabó el tiempo! Tu evaluación será cerrada.");
     }
 
     return (
-        <div>
-            <Encabezado rol="Candidato" />
+        <div className={styles.pagina}>
+            <Encabezado rol="Candidato" mostrarInicio={false} />
 
-            <main>
-                {inicio === null && (
-                    <button type="button" onClick={comenzar}>Comenzar</button>
-                )}
+            <main className={styles.contenido}>
+                <section className={styles.tarjeta}>
 
-                {bloque !== null && (
-                    <section>
-                        <Temporizador
-                            fechaInicio={inicio.fechaInicio}
-                            duracionEnMinutos={inicio.duracionEnMinutos}
-                            onAgotado={tiempoAgotado}
-                        />
+                    {inicio === null && (
+                        <>
+                            <h1>Completar cuestionario</h1>
+                            <p className={styles.subtitulo}>
+                                Al comenzar se inicia el tiempo de la evaluación. Las preguntas
+                                se muestran por bloques y para avanzar tenés que responder
+                                todas las del bloque.
+                            </p>
+                            <div className={styles.acciones}>
+                                <button type="button" className={styles.botonPrimario} onClick={comenzar}>
+                                    Comenzar
+                                </button>
+                            </div>
+                        </>
+                    )}
 
-                        <h2>Bloque {numeroBloque} de {inicio.totalBloques}</h2>
+                    {bloque !== null && (
+                        <>
+                            <div className={styles.cabeceraBloque}>
+                                <h1>Bloque {numeroBloque} de {inicio.totalBloques}</h1>
+                                <Temporizador
+                                    fechaInicio={inicio.fechaInicio}
+                                    duracionEnMinutos={inicio.duracionEnMinutos}
+                                    onAgotado={tiempoAgotado}
+                                />
+                            </div>
 
-                        {bloque.itemsPregunta.map((pregunta) => (
-                            <PreguntaCuestionario
-                                key={pregunta.id}
-                                pregunta={pregunta}
-                                seleccionadas={respuestas[pregunta.id]}
-                                onCambiar={(nuevaLista) =>
-                                    setRespuestas({ ...respuestas, [pregunta.id]: nuevaLista })
-                                }
-                            />
-                        ))}
+                            {bloque.itemsPregunta.map((pregunta) => (
+                                <PreguntaCuestionario
+                                    key={pregunta.id}
+                                    pregunta={pregunta}
+                                    seleccionadas={respuestas[pregunta.id]}
+                                    onCambiar={(nuevaLista) =>
+                                        setRespuestas({ ...respuestas, [pregunta.id]: nuevaLista })
+                                    }
+                                />
+                            ))}
 
-                        <button type="button" onClick={siguiente}>
-                            {numeroBloque < inicio.totalBloques ? "Siguiente" : "Finalizar"}
-                        </button>
-                    </section>
-                )}
+                            <div className={styles.acciones}>
+                                <button type="button" className={styles.botonPrimario} onClick={siguiente}>
+                                    {numeroBloque < inicio.totalBloques ? "Siguiente" : "Finalizar"}
+                                </button>
+                            </div>
+                        </>
+                    )}
 
-                {finalizado && <p>¡Evaluación finalizada con éxito!</p>}
+                    {finalizado && (
+                        <>
+                            <h1>¡Evaluación finalizada con éxito!</h1>
+                            <p className={styles.subtitulo}>
+                                Gracias por completar el cuestionario. Ya podés cerrar esta ventana.
+                            </p>
+                        </>
+                    )}
+
+                    {agotado && (
+                        <>
+                            <h1>Se acabó el tiempo</h1>
+                            <p className={styles.subtitulo}>
+                                Tu evaluación fue cerrada. Ya podés cerrar esta ventana.
+                            </p>
+                        </>
+                    )}
+
+                </section>
             </main>
+
+            <footer className={styles.piePagina}>
+                Capit@l Humano — Gestión de evaluaciones de perfiles
+            </footer>
 
             <VentanaModal
                 abierta={error !== ""}
