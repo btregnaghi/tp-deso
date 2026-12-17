@@ -8,6 +8,7 @@ import CampoFormulario from "../../components/CampoFormulario";
 import VentanaModal from "../../components/VentanaModal";
 
 import styles from "./orden-merito.module.css";
+import { fetchApi } from "../../lib/auth";
 
 export default function OrdenMeritoPage() {
 
@@ -63,8 +64,8 @@ export default function OrdenMeritoPage() {
         async function cargarInicial() {
             try {
                 const [respEmpresas, respPuestos] = await Promise.all([
-                    fetch("/api/empresas", { cache: "no-store" }),
-                    fetch("/api/orden-merito/puestos", { cache: "no-store" })
+                    fetchApi("/api/empresas", { cache: "no-store" }),
+                    fetchApi("/api/orden-merito/puestos", { cache: "no-store" })
                 ]);
 
                 if (!respEmpresas.ok || !respPuestos.ok) {
@@ -133,7 +134,7 @@ export default function OrdenMeritoPage() {
                 ? `/api/orden-merito/puestos?${query}`
                 : "/api/orden-merito/puestos";
 
-            const respuesta = await fetch(url, { cache: "no-store" });
+            const respuesta = await fetchApi(url, { cache: "no-store" });
 
             if (!respuesta.ok) {
                 const error = await respuesta.json().catch(() => null);
@@ -161,7 +162,7 @@ export default function OrdenMeritoPage() {
         setBuscando(true);
 
         try {
-            const respuesta = await fetch("/api/orden-merito/puestos", {
+            const respuesta = await fetchApi("/api/orden-merito/puestos", {
                 cache: "no-store"
             });
 
@@ -186,7 +187,7 @@ export default function OrdenMeritoPage() {
         setConsultandoEvaluacionesId(puesto.id);
 
         try {
-            const respuesta = await fetch(
+            const respuesta = await fetchApi(
                 `/api/orden-merito/puestos/${puesto.id}/evaluaciones`,
                 { cache: "no-store" }
             );

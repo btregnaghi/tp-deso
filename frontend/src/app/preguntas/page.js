@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import CampoFormulario from "../../components/CampoFormulario";
 import VentanaModal from "../../components/VentanaModal";
-import { obtenerHeadersAuth } from "../../lib/auth";
+import { fetchApi } from "../../lib/auth";
 
 import styles from "./preguntas.module.css";
 
@@ -83,8 +83,8 @@ export default function GestionarPreguntas() {
 
                 const [respuestaCompetencias, respuestaFactores] =
                     await Promise.all([
-                        fetch("/api/competencias"),
-                        fetch("/api/factores")
+                        fetchApi("/api/competencias"),
+                        fetchApi("/api/factores")
                     ]);
 
                 if (
@@ -237,7 +237,7 @@ export default function GestionarPreguntas() {
 
         try {
 
-            const respuesta = await fetch(
+            const respuesta = await fetchApi(
                 `/api/preguntas?${parametros.toString()}`,
                 {
                     cache: "no-store"
@@ -363,11 +363,10 @@ export default function GestionarPreguntas() {
 
         try {
 
-            const respuesta = await fetch(
+            const respuesta = await fetchApi(
                 `/api/preguntas/${preguntaAEliminar.id}`,
                 {
-                    method: "DELETE",
-                    headers: obtenerHeadersAuth()
+                    method: "DELETE"
                 }
             );
 

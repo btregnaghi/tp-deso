@@ -8,6 +8,7 @@ import CampoFormulario from "../../components/CampoFormulario";
 import VentanaModal from "../../components/VentanaModal";
 
 import styles from "./puestos.module.css";
+import { fetchApi } from "../../lib/auth";
 
 const ERRORES_INICIALES = {
     codigo: "",
@@ -101,7 +102,7 @@ export default function AltaPuestoPage() {
 
     async function recargarPuestos() {
         try {
-            const respuesta = await fetch("/api/puestos/detalle", {
+            const respuesta = await fetchApi("/api/puestos/detalle", {
                 cache: "no-store"
             });
             if (!respuesta.ok) {
@@ -129,9 +130,9 @@ export default function AltaPuestoPage() {
             try {
                 const [respEmpresas, respCompetencias, respPuestos] =
                     await Promise.all([
-                        fetch("/api/puestos/empresas", { cache: "no-store" }),
-                        fetch("/api/competencias/select", { cache: "no-store" }),
-                        fetch("/api/puestos/detalle", { cache: "no-store" })
+                        fetchApi("/api/puestos/empresas", { cache: "no-store" }),
+                        fetchApi("/api/competencias/select", { cache: "no-store" }),
+                        fetchApi("/api/puestos/detalle", { cache: "no-store" })
                     ]);
 
                 if (!respEmpresas.ok || !respCompetencias.ok || !respPuestos.ok) {
@@ -400,7 +401,7 @@ export default function AltaPuestoPage() {
         }));
 
         try {
-            const respuesta = await fetch("/api/puestos", {
+            const respuesta = await fetchApi("/api/puestos", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

@@ -119,6 +119,17 @@ Los tests unitarios de la capa de servicio usan JUnit y Mockito. El test de arra
 
 ## 5. Endpoints por caso de uso
 
+Salvo `/api/auth/**`, todos los endpoints piden el header `X-Auth-Token` con el token que devuelve el login; sin él responden 401. Los endpoints para responder un cuestionario (`/api/cuestionarios/{id}/iniciar`, `/bloques/**` y `/expirar`) son solo del candidato dueño de ese cuestionario (CU026); el resto son solo del consultor. Las sesiones se guardan en memoria, así que al reiniciar el backend hay que volver a iniciar sesión.
+
+Para probar los ejemplos de esta sección desde PowerShell, primero iniciá sesión y guardá el header:
+
+```powershell
+$login = Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/auth/login -ContentType "application/json" -Body '{"tipoAcceso":"CONSULTOR","usuario":"ADMIN","contrasena":"Admin2026"}'
+$auth = @{ "X-Auth-Token" = $login.token }
+```
+
+Después, agregá `-Headers $auth` a cada `Invoke-RestMethod`, o `-H "X-Auth-Token: $($login.token)"` a cada `curl.exe`.
+
 ### CU001 Autenticar usuario
 
 | Método | Endpoint | Descripción |
@@ -293,12 +304,12 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/cuestionarios/{id}
 | GET | `/api/empresas` | Empresas (para el filtro) |
 | GET | `/api/orden-merito/puestos?idEmpresa=&nombrePuesto=&codigo=` | Busca puestos para emitir el orden de mérito. Filtros opcionales. |
 | GET | `/api/orden-merito/puestos/{idPuesto}/evaluaciones` | Evaluaciones del puesto, para elegir una |
-| GET | `/api/orden-merito/puestos/{idPuesto}?idEvaluacion=&consultor=` | Orden de mérito del puesto: candidatos aprobados y no aprobados, ordenados por puntaje. Sin `idEvaluacion` toma todos los cuestionarios del puesto. Si no hay cuestionarios completados devuelve 409. |
+| GET | `/api/orden-merito/puestos/{idPuesto}?idEvaluacion=` | Orden de mérito del puesto: candidatos aprobados y no aprobados, ordenados por puntaje. "Emitido por" es el consultor logueado. Sin `idEvaluacion` toma todos los cuestionarios del puesto. Si no hay cuestionarios completados devuelve 409. |
 
 Con el seed, los puestos DEV01 y ANA01 tienen evaluaciones cerradas con puntaje:
 
 ```powershell
-Invoke-RestMethod http://localhost:8080/api/orden-merito/puestos/1
+Invoke-RestMethod http://localhost:8080/api/orden-merito/puestos/1 -Headers $auth
 ```
 
 ## 6. Datos de prueba

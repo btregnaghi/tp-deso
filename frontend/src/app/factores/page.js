@@ -8,6 +8,7 @@ import CampoFormulario from "../../components/CampoFormulario";
 import VentanaModal from "../../components/VentanaModal";
 
 import styles from "./factores.module.css";
+import { fetchApi } from "../../lib/auth";
 
 const ERRORES_INICIALES = {
     codigo: "",
@@ -101,7 +102,7 @@ export default function AltaFactorPage() {
 
     async function recargarFactores() {
         try {
-            const respuesta = await fetch("/api/factores/detalle", {
+            const respuesta = await fetchApi("/api/factores/detalle", {
                 cache: "no-store"
             });
             if (!respuesta.ok) {
@@ -128,8 +129,8 @@ export default function AltaFactorPage() {
         async function cargarInicial() {
             try {
                 const [respComp, respFact] = await Promise.all([
-                    fetch("/api/competencias/select", { cache: "no-store" }),
-                    fetch("/api/factores/detalle", { cache: "no-store" })
+                    fetchApi("/api/competencias/select", { cache: "no-store" }),
+                    fetchApi("/api/factores/detalle", { cache: "no-store" })
                 ]);
 
                 if (!respComp.ok || !respFact.ok) {
@@ -332,7 +333,7 @@ export default function AltaFactorPage() {
         setGuardando(true);
 
         try {
-            const respuesta = await fetch("/api/factores", {
+            const respuesta = await fetchApi("/api/factores", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

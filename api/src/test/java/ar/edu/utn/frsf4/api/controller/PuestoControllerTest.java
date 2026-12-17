@@ -11,7 +11,11 @@ import ar.edu.utn.frsf4.api.model.Empresa;
 import ar.edu.utn.frsf4.api.model.Puesto;
 import ar.edu.utn.frsf4.api.model.enums.TipoCompetencia;
 import ar.edu.utn.frsf4.api.service.PuestoService;
+import ar.edu.utn.frsf4.api.config.ConfiguracionWeb;
+import ar.edu.utn.frsf4.api.config.InterceptorSesion;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -28,7 +32,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(PuestoController.class)
+// El control de sesión se prueba aparte en InterceptorSesionTest.
+@WebMvcTest(controllers = PuestoController.class, excludeFilters = @ComponentScan.Filter(
+        type = FilterType.ASSIGNABLE_TYPE, classes = {ConfiguracionWeb.class, InterceptorSesion.class}))
 class PuestoControllerTest {
 
     @Autowired
