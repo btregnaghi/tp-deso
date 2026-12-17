@@ -30,7 +30,7 @@ export function limpiarSesion() {
         return;
     }
     window.sessionStorage.removeItem(CLAVE_SESION);
-}
+} 
 
 export function obtenerHeadersAuth() {
     const sesion = obtenerSesion();
@@ -40,6 +40,19 @@ export function obtenerHeadersAuth() {
     return {
         "X-Auth-Token": sesion.token
     };
+}
+
+// fetch con el token de la sesión; ante un 401 (sesión vencida) vuelve al inicio.
+export async function fetchApi(url, opciones = {}) {
+    const respuesta = await fetch(url, {
+        ...opciones,
+        headers: { ...opciones.headers, ...obtenerHeadersAuth() }
+    });
+    if (respuesta.status === 401) {
+        limpiarSesion();
+        window.location.href = "/";
+    }
+    return respuesta;
 }
 
 export async function cerrarSesionBackend() {

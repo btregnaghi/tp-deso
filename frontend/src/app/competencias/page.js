@@ -8,6 +8,7 @@ import CampoFormulario from "../../components/CampoFormulario";
 import VentanaModal from "../../components/VentanaModal";
 
 import styles from "./competencias.module.css";
+import { fetchApi } from "../../lib/auth";
 
 const TIPOS_COMPETENCIA = [
     { valor: "TECNICA", etiqueta: "Técnica" },
@@ -91,7 +92,7 @@ export default function AltaCompetenciaPage() {
 
     async function recargarCompetencias() {
         try {
-            const respuesta = await fetch("/api/competencias/detalle", {
+            const respuesta = await fetchApi("/api/competencias/detalle", {
                 cache: "no-store"
             });
             if (!respuesta.ok) {
@@ -119,7 +120,7 @@ export default function AltaCompetenciaPage() {
 
         async function cargarInicial() {
             try {
-                const respuesta = await fetch("/api/competencias/detalle", {
+                const respuesta = await fetchApi("/api/competencias/detalle", {
                     cache: "no-store"
                 });
                 if (!respuesta.ok) {
@@ -231,7 +232,7 @@ export default function AltaCompetenciaPage() {
         setGuardando(true);
 
         try {
-            const respuesta = await fetch("/api/competencias", {
+            const respuesta = await fetchApi("/api/competencias", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
