@@ -1,6 +1,8 @@
 
 import { Geist, Geist_Mono } from "next/font/google";
 
+import GuardiaSesion from "../components/GuardiaSesion";
+
 import "./globals.css";
 
 
@@ -40,7 +42,7 @@ export default function RootLayout({ children }) {
                 className={`${geistSans.variable} ${geistMono.variable}`}
             >
 
-                {children}
+                <GuardiaSesion>{children}</GuardiaSesion>
 
             </body>
 

@@ -9,6 +9,7 @@ import VentanaModal from "../../../components/VentanaModal";
 
 import styles from "../opciones-respuesta.module.css";
 import stylesAlta from "./alta.module.css";
+import { fetchApi } from "../../../lib/auth";
 
 export default function AltaOpcionRespuesta() {
 
@@ -529,7 +530,7 @@ export default function AltaOpcionRespuesta() {
 
         try {
 
-            const respuesta = await fetch(
+            const respuesta = await fetchApi(
                 "/api/opciones-respuesta",
                 {
                     method: "POST",

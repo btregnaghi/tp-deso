@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 import Encabezado from "../../../components/Encabezado";
 import styles from "./orden-merito-resultado.module.css";
+import { fetchApi } from "../../../lib/auth";
 
 function formatearFechaHora(valor) {
     if (!valor) {
@@ -69,7 +70,7 @@ function ContenidoReporteOrdenMerito() {
                     ? `/api/orden-merito/puestos/${idPuesto}?idEvaluacion=${encodeURIComponent(idEvaluacion)}`
                     : `/api/orden-merito/puestos/${idPuesto}`;
 
-                const respuesta = await fetch(url, { cache: "no-store" });
+                const respuesta = await fetchApi(url, { cache: "no-store" });
 
                 if (!respuesta.ok) {
                     const detalle = await respuesta.json().catch(() => null);

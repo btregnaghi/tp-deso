@@ -9,6 +9,7 @@ import VentanaModal from "./VentanaModal";
 
 import estilosGenerales from "../app/preguntas/preguntas.module.css";
 import styles from "./FormularioPregunta.module.css";
+import { fetchApi } from "../lib/auth";
 
 // ==========================================
 // ESTADO INICIAL DEL FORMULARIO
@@ -66,7 +67,7 @@ export default function FormularioPregunta({
 
     async function consultarDatos(url) {
 
-        const respuesta = await fetch(url, {
+        const respuesta = await fetchApi(url, {
             cache: "no-store"
         });
 
@@ -638,7 +639,7 @@ export default function FormularioPregunta({
 
                 : "POST";
 
-            const respuesta = await fetch(url, {
+            const respuesta = await fetchApi(url, {
 
                 method: metodo,
 

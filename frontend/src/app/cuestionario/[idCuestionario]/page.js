@@ -9,6 +9,7 @@ import PreguntaCuestionario from "../../../components/PreguntaCuestionario";
 import Temporizador from "../../../components/Temporizador";
 
 import styles from "./completar.module.css";
+import { fetchApi } from "../../../lib/auth";
 
 // CU026: Completar cuestionario
 export default function CompletarCuestionario() {
@@ -25,7 +26,7 @@ export default function CompletarCuestionario() {
     const [aviso, setAviso] = useState("");                 // advertencias de validación
 
     async function comenzar() {
-        const respuesta = await fetch(`/api/cuestionarios/${idCuestionario}/iniciar`, {
+        const respuesta = await fetchApi(`/api/cuestionarios/${idCuestionario}/iniciar`, {
             method: "POST"
         });
         const datos = await respuesta.json();
@@ -41,7 +42,7 @@ export default function CompletarCuestionario() {
     }
 
     async function cargarBloque(numero) {
-        const respuesta = await fetch(`/api/cuestionarios/${idCuestionario}/bloques/${numero}`);
+        const respuesta = await fetchApi(`/api/cuestionarios/${idCuestionario}/bloques/${numero}`);
         const datos = await respuesta.json();
 
         if (!respuesta.ok) {
@@ -67,7 +68,7 @@ export default function CompletarCuestionario() {
             return;
         }
 
-        const respuesta = await fetch(`/api/cuestionarios/${idCuestionario}/bloques/${numeroBloque}/responder`, {
+        const respuesta = await fetchApi(`/api/cuestionarios/${idCuestionario}/bloques/${numeroBloque}/responder`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(respuestas)
@@ -90,7 +91,7 @@ export default function CompletarCuestionario() {
     }
 
     async function tiempoAgotado() {
-        await fetch(`/api/cuestionarios/${idCuestionario}/expirar`, { method: "POST" });
+        await fetchApi(`/api/cuestionarios/${idCuestionario}/expirar`, { method: "POST" });
 
         setBloque(null);
         setAgotado(true);
