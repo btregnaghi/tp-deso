@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import Encabezado from "../../../components/Encabezado";
 import VentanaModal from "../../../components/VentanaModal";
-import { cerrarSesionBackend, obtenerSesion } from "../../../lib/auth";
+import { cerrarSesionBackend, obtenerSesion, fetchApi } from "../../../lib/auth";
 
 import styles from "./importar.module.css";
 
@@ -128,7 +128,7 @@ export default function ImportarCandidatosPage() {
             const formData = new FormData();
             formData.append("archivo", archivo);
 
-            const respuesta = await fetch("/api/candidatos/importar", {
+            const respuesta = await fetchApi("/api/candidatos/importar", {
                 method: "POST",
                 body: formData
             });

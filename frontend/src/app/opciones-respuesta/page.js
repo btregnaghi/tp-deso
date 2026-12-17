@@ -9,6 +9,7 @@ import CampoFormulario from "../../components/CampoFormulario";
 import VentanaModal from "../../components/VentanaModal";
 
 import styles from "./opciones-respuesta.module.css";
+import { fetchApi } from "../../lib/auth";
 
 export default function GestionarOpcionesRespuesta() {
 
@@ -82,7 +83,7 @@ export default function GestionarOpcionesRespuesta() {
                 ? `/api/opciones-respuesta?${consulta}`
                 : "/api/opciones-respuesta";
 
-            const respuesta = await fetch(url, {
+            const respuesta = await fetchApi(url, {
                 method: "GET",
                 cache: "no-store"
             });

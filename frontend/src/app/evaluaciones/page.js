@@ -8,6 +8,7 @@ import VentanaModal from "../../components/VentanaModal";
 import CampoFormulario from "../../components/CampoFormulario";
 
 import styles from "./evaluaciones.module.css";
+import { fetchApi } from "../../lib/auth";
 
 function emitirAlertaAuditiva() {
     try {
@@ -354,7 +355,7 @@ export default function EvaluacionesPage() {
 
         try {
 
-            const respuesta = await fetch(
+            const respuesta = await fetchApi(
                 `/api/candidatos?${parametros.toString()}`,
                 {
                     cache: "no-store"
@@ -568,7 +569,7 @@ export default function EvaluacionesPage() {
 
             // Solicitar la validación al backend.
 
-            const respuesta = await fetch(
+            const respuesta = await fetchApi(
                 "/api/cuestionarios/validar-candidatos",
                 {
                     method: "POST",
@@ -631,7 +632,7 @@ export default function EvaluacionesPage() {
             // RECUPERAR LOS PUESTOS DISPONIBLES
             // ==========================================
 
-            const respuestaPuestos = await fetch(
+            const respuestaPuestos = await fetchApi(
                 "/api/puestos",
                 {
                     cache: "no-store"
@@ -725,7 +726,7 @@ export default function EvaluacionesPage() {
 
         try {
 
-            const respuesta = await fetch(
+            const respuesta = await fetchApi(
                 `/api/puestos/${encodeURIComponent(codigo)}`,
                 {
                     cache: "no-store"
@@ -842,7 +843,7 @@ export default function EvaluacionesPage() {
 
         try {
 
-            const respuesta = await fetch(
+            const respuesta = await fetchApi(
                 `/api/evaluaciones/competencias-validas?idPuesto=${encodeURIComponent(puestoSeleccionado.id)}`,
                 {
                     cache: "no-store"
@@ -948,7 +949,7 @@ export default function EvaluacionesPage() {
 
         try {
 
-            const respuesta = await fetch("/api/evaluaciones", {
+            const respuesta = await fetchApi("/api/evaluaciones", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
