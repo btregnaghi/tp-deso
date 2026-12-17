@@ -252,7 +252,6 @@ public class OrdenMeritoService {
         aprobados.sort(ORDEN_MERITO);
         noAprobados.sort(ORDEN_MERITO);
 
-        // TODO CU001: obtener el nombre del consultor desde el usuario autenticado.
         String emitidoPor = (consultor != null && !consultor.isBlank())
                 ? consultor.trim()
                 : "Consultor";
